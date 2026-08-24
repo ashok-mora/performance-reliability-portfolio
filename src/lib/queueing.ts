@@ -98,10 +98,10 @@ export function waitPercentile(result: MmcResult, arrivalRate: number, serviceTi
 }
 
 /**
- * Response-time percentile approximation: the requested wait percentile plus
- * the same percentile of exponential service. This is deliberately
- * conservative — the true convolution is smaller — so it is useful for
- * sizing decisions, not for reporting a modeled SLO as if measured.
+ * Heuristic response-time percentile: wait percentile plus the same
+ * percentile of exponential service. This is not the convolution of W and S,
+ * is not guaranteed conservative, and must not be reported as a modeled SLO.
+ * Prefer `responsePercentile` for M/M/c sizing.
  */
 export function responsePercentileApprox(
   arrivalRate: number,
@@ -114,6 +114,59 @@ export function responsePercentileApprox(
   const wait = waitPercentile(result, arrivalRate, serviceTimeSeconds, p);
   const service = -Math.log(1 - p) * serviceTimeSeconds;
   return { result, latency: wait + service };
+}
+
+/**
+ * Survival function P(R > t) for M/M/c response time R = W + S, with S ~ Exp(μ)
+ * independent of waiting time W. Waiting time has an atom at 0 and an
+ * exponential tail with rate α = cμ − λ.
+ */
+export function responseSurvival(
+  result: MmcResult,
+  arrivalRate: number,
+  serviceTimeSeconds: number,
+  t: number,
+) {
+  if (!result.stable) return 1;
+  if (t <= 0) return 1;
+  const mu = 1 / serviceTimeSeconds;
+  const alpha = (result.offered / result.rho) * mu - arrivalRate;
+  const C = result.waitProbability;
+  const expMu = Math.exp(-mu * t);
+  if (Math.abs(alpha - mu) < 1e-12) {
+    return expMu * (1 + C * mu * t);
+  }
+  return expMu + ((C * mu) / (alpha - mu)) * (expMu - Math.exp(-alpha * t));
+}
+
+/**
+ * M/M/c response-time percentile by inverting the closed-form survival
+ * function. For M/M/1 this matches −ln(1−p)/(μ−λ).
+ */
+export function responsePercentile(
+  arrivalRate: number,
+  serviceTimeSeconds: number,
+  servers: number,
+  p: number,
+) {
+  const result = mmc(arrivalRate, serviceTimeSeconds, servers);
+  if (!result.stable) return { result, latency: Infinity };
+  const target = 1 - p;
+  let lo = 0;
+  let hi = Math.max(serviceTimeSeconds, result.meanResponse) * 8 + 1e-6;
+  while (responseSurvival(result, arrivalRate, serviceTimeSeconds, hi) > target) {
+    hi *= 2;
+    if (hi > 1e9) return { result, latency: Infinity };
+  }
+  for (let i = 0; i < 80; i++) {
+    const mid = (lo + hi) / 2;
+    if (responseSurvival(result, arrivalRate, serviceTimeSeconds, mid) > target) {
+      lo = mid;
+    } else {
+      hi = mid;
+    }
+  }
+  return { result, latency: hi };
 }
 
 /** Spend per million requests, given price per server-hour. */

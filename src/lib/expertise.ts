@@ -108,14 +108,14 @@ export const expertiseAreas: ExpertiseArea[] = [
     title: "Cost & Efficiency Engineering",
     kicker: "Cost is a performance metric with a currency unit",
     thesis:
-      "Infrastructure cost optimization is capacity engineering with a price attached. The unit that matters is cost per SLO-compliant request — not monthly spend, not average CPU, and not the size of a discount.",
+      "Infrastructure cost optimization is capacity engineering with a price attached. The unit that matters is cost per successful request meeting the SLI threshold — not monthly spend, not average CPU, and not the size of a discount.",
     questions: [
       "What does one successful request cost at the latency target we promise?",
       "Which savings are engineering efficiency, and which are just a commitment discount?",
       "How much of the bill is retries, waste, and idle headroom bought as insurance?",
     ],
     practices: [
-      "Unit cost: spend per million SLO-compliant requests",
+      "Unit cost: spend per million in-threshold successful requests",
       "Utilization targets derived from queueing, not from a dashboard vibe",
       "Right-sizing against tail latency, not mean CPU",
       "Headroom priced explicitly as reliability insurance",

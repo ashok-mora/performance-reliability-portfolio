@@ -26,8 +26,8 @@ export type Provenance = "firsthand" | "reconstructed" | "research";
 
 export const provenanceLabels: Record<Provenance, string> = {
   firsthand: "Firsthand experience",
-  reconstructed: "Reconstructed walkthrough",
-  research: "Research and modeling",
+  reconstructed: "Synthetic walkthrough",
+  research: "Technical essay",
 };
 
 export type ContentMeta = {
@@ -42,6 +42,9 @@ export type ContentMeta = {
   featured?: boolean;
   disclaimer?: string;
   provenance?: Provenance;
+  evidenceType?: string;
+  datePublished?: string;
+  dateModified?: string;
   /** Intake briefs under context/ that back a firsthand claim. */
   sources: string[];
 };
@@ -76,6 +79,9 @@ export function listContent(kind: ContentKind): ContentMeta[] {
         featured: Boolean(data.featured),
         disclaimer: data.disclaimer ? String(data.disclaimer) : undefined,
         provenance: data.provenance as Provenance | undefined,
+        evidenceType: data.evidenceType ? String(data.evidenceType) : undefined,
+        datePublished: data.datePublished ? String(data.datePublished) : undefined,
+        dateModified: data.dateModified ? String(data.dateModified) : undefined,
         sources: Array.isArray(data.sources) ? data.sources.map(String) : [],
       } satisfies ContentMeta;
     })
@@ -103,6 +109,9 @@ export function getContent(kind: ContentKind, slug: string): ContentDoc | null {
     featured: Boolean(data.featured),
     disclaimer: data.disclaimer ? String(data.disclaimer) : undefined,
     provenance: data.provenance as Provenance | undefined,
+    evidenceType: data.evidenceType ? String(data.evidenceType) : undefined,
+    datePublished: data.datePublished ? String(data.datePublished) : undefined,
+    dateModified: data.dateModified ? String(data.dateModified) : undefined,
     sources: Array.isArray(data.sources) ? data.sources.map(String) : [],
     body: content,
   };

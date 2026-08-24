@@ -55,8 +55,9 @@ export function ContactForm() {
           onChange={(e) => setIntent(e.target.value)}
         >
           <option value="speaking">Speaking</option>
-          <option value="collaboration">Collaboration</option>
-          <option value="engineering">Engineering conversation</option>
+          <option value="media">Media commentary</option>
+          <option value="collaboration">Technical collaboration</option>
+          <option value="advisory">Advisory conversation</option>
         </select>
       </div>
       <div>
@@ -69,6 +70,10 @@ export function ContactForm() {
           onChange={(e) => setMessage(e.target.value)}
         />
       </div>
+      <p className="text-xs text-muted-foreground">
+        Submit opens your local email application with a draft. If nothing
+        happens, use the copy-email control on this page.
+      </p>
       <Button type="submit">Open email draft</Button>
     </form>
   );

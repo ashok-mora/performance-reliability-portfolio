@@ -120,7 +120,7 @@ The cost review's target of 40 workers was almost exactly right as a *destinatio
 5. Scale on queue depth or in-flight concurrency — a leading signal — rather than CPU.
 6. Remove work per request first: it improves cost, latency, and stability at once.
 7. Validate the new sizing with an arrival-rate load test that replays the burst and includes the retrying client.
-8. Report rate savings and efficiency savings separately, against SLO-compliant successes.
+8. Report rate savings and efficiency savings separately, against in-threshold successful requests.
 
 <Callout title="Where this sits in PEL">
 Demand and Workload Modeling were skipped, Measurement reported a mean of the wrong resource, and Capacity Modeling was replaced by an intuition about CPU headroom. Optimization then "succeeded" against a metric nobody had agreed to. Production Feedback is what eventually reported the truth, at the cost of a paging rotation.

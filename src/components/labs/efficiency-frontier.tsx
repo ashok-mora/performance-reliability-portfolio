@@ -6,7 +6,7 @@ import { Slider } from "@/components/ui/slider";
 import {
   costPerMillionRequests,
   monthlyCost,
-  responsePercentileApprox,
+  responsePercentile,
 } from "@/lib/queueing";
 
 const MAX_SERVERS = 80;
@@ -38,7 +38,7 @@ export function EfficiencyFrontier() {
   const sweep = useMemo(() => {
     const rows = [];
     for (let c = 1; c <= MAX_SERVERS; c++) {
-      const { result, latency } = responsePercentileApprox(
+      const { result, latency } = responsePercentile(
         rps,
         serviceSeconds,
         c,
@@ -129,7 +129,7 @@ export function EfficiencyFrontier() {
               onValueChange={(v) => setPrice(v[0] ?? price)}
             />
           </Field>
-          <Field label="p99 SLO" value={`${slo} ms`}>
+          <Field label="p99 SLI threshold" value={`${slo} ms`}>
             <Slider
               min={40}
               max={1500}
@@ -153,14 +153,14 @@ export function EfficiencyFrontier() {
               <dl className="mt-4 grid gap-3 text-sm">
                 <Row k="Utilization ρ" v={current.rho.toFixed(3)} />
                 <Row k="Mean response" v={formatMs(current.meanResponse)} />
-                <Row k="p99 (model, approx)" v={formatMs(current.p99)} />
+                <Row k="p99 (M/M/c response distribution)" v={formatMs(current.p99)} />
                 <Row
-                  k="Cost / 1M requests"
+                  k="Cost / 1M in-threshold successes"
                   v={formatMoney(current.unitCost)}
                 />
                 <Row k="Monthly compute" v={formatMoney(current.monthly)} />
                 <Row
-                  k="Meets p99 SLO"
+                  k="Meets p99 SLI threshold"
                   v={current.p99 * 1000 <= slo ? "yes" : "no"}
                 />
               </dl>
@@ -178,7 +178,7 @@ export function EfficiencyFrontier() {
 
           <div className="rounded-xl border border-border bg-card p-5">
             <p className="font-mono text-[11px] tracking-widest text-primary uppercase">
-              Cheapest SLO-compliant sizing
+              Cheapest sizing meeting the SLI threshold
             </p>
             {cheapestCompliant ? (
               <>
@@ -191,7 +191,7 @@ export function EfficiencyFrontier() {
                 {current && current.servers > cheapestCompliant.servers ? (
                   <p className="mt-3 text-sm">
                     Overprovisioned by {current.servers - cheapestCompliant.servers}{" "}
-                    servers against this SLO —{" "}
+                    servers against this p99 threshold —{" "}
                     {formatMoney(current.monthly - cheapestCompliant.monthly)} per
                     month. That is not automatically waste: it is the premium
                     you are paying for demand error, autoscaling lag, and
@@ -200,7 +200,8 @@ export function EfficiencyFrontier() {
                 ) : null}
                 {current && current.servers < cheapestCompliant.servers ? (
                   <p className="mt-3 text-sm text-destructive">
-                    Current sizing is cheaper per hour and misses the SLO. That
+                    Current sizing is cheaper per hour and misses the p99
+                    threshold. That
                     is not a saving; it is a latency regression with a discount.
                   </p>
                 ) : null}
@@ -243,7 +244,7 @@ export function EfficiencyFrontier() {
                   textAnchor="end"
                   className="fill-destructive text-[10px]"
                 >
-                  p99 SLO {slo} ms
+                  p99 threshold {slo} ms
                 </text>
               </>
             ) : null}
@@ -297,14 +298,58 @@ export function EfficiencyFrontier() {
           holds until the first traffic spike, cache flush, or slow dependency.
         </p>
       </figure>
+      {sweep.length > 0 ? (
+        <div className="overflow-x-auto rounded-xl border border-border bg-card p-5">
+          <p className="font-mono text-[11px] tracking-widest text-primary uppercase">
+            Frontier table
+          </p>
+          <table className="mt-4 w-full min-w-[36rem] text-left text-sm">
+            <caption className="sr-only">
+              Modeled p99, utilization, and unit cost for each stable server count
+            </caption>
+            <thead>
+              <tr className="border-b border-border text-muted-foreground">
+                <th scope="col" className="py-2 pr-3 font-mono text-xs">
+                  Servers
+                </th>
+                <th scope="col" className="py-2 pr-3 font-mono text-xs">
+                  ρ
+                </th>
+                <th scope="col" className="py-2 pr-3 font-mono text-xs">
+                  p99
+                </th>
+                <th scope="col" className="py-2 font-mono text-xs">
+                  Cost / 1M
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {sweep
+                .filter((row) => row.servers % 5 === 0 || row.servers === servers)
+                .map((row) => (
+                  <tr key={row.servers} className="border-b border-border/60">
+                    <th scope="row" className="py-2 pr-3 font-mono">
+                      {row.servers}
+                    </th>
+                    <td className="py-2 pr-3 font-mono">{row.rho.toFixed(2)}</td>
+                    <td className="py-2 pr-3 font-mono">{formatMs(row.p99)}</td>
+                    <td className="py-2 font-mono">{formatMoney(row.unitCost)}</td>
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+        </div>
+      ) : null}
 
       <div className="rounded-xl border border-border bg-muted/30 p-5 text-sm leading-6 text-muted-foreground">
         <p className="font-medium text-foreground">Model assumptions</p>
         <p className="mt-2">
           M/M/c with Poisson arrivals, exponential service, one shared queue,
           one request per server at a time, no retries and no abandonment. The
-          p99 figure is a deliberately conservative approximation: the Erlang-C
-          wait percentile plus the same percentile of exponential service.
+          p99 figure inverts the closed-form response-time survival function
+          P(R &gt; t) for R = W + S. It is a teaching model, not a measured SLO.
+          The older wait-percentile-plus-service-percentile shortcut remains in
+          code as a heuristic and is not used here.
         </p>
         <p className="mt-2">
           These are steady-state results, so a rate you enter here is treated as

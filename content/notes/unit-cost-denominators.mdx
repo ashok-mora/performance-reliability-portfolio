@@ -1,6 +1,6 @@
 ---
 title: "Working note: three denominators"
-description: "Monthly spend, cost per request, and cost per SLO-compliant request are not the same metric, and only one of them can be optimized honestly."
+description: "Monthly spend, cost per request, and cost per successful request meeting the SLI threshold are not the same metric, and only one of them can be optimized honestly."
 date: "2026-08-23"
 provenance: research
 tags:
@@ -8,7 +8,7 @@ tags:
   - cost-optimization
 ---
 
-Monthly spend grows with success. Cost per request improves while users suffer. Cost per SLO-compliant request forces you to name the promise first.
+Monthly spend grows with success. Cost per request improves while users suffer. Cost per successful request meeting the SLI threshold forces you to name the promise first.
 
 Corollary: count *attempts* in the numerator and *in-SLO successes* in the denominator, and retries stop being invisible.
 

@@ -1,25 +1,73 @@
 import type { Metadata } from "next";
+import { EvidenceBadge } from "@/components/evidence-badge";
+import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 export const metadata: Metadata = {
   title: "AI-Assisted Performance & Reliability Engineering",
   description:
-    "Flagship topic area: agents for telemetry, bottleneck investigation, tracing, hallucination safeguards, and human-in-the-loop reliability decisions.",
+    "AI proposes; measurements, traces, and experiments validate. In-practice, prototype, proposed, and research-topic work are labeled separately.",
 };
 
-const themes = [
-  "AI agents for telemetry analysis",
-  "Automated bottleneck investigation",
-  "Anomaly-to-root-cause workflows that require evidence",
-  "LLMs plus distributed tracing",
-  "Context engineering for operational telemetry",
-  "Multi-agent performance analysis with a reviewer role",
-  "AI-generated hypotheses vs deterministic validation",
-  "Hallucination safeguards",
-  "Human-in-the-loop reliability decisions",
-  "Autonomous experiment generation with abort conditions",
-  "Capacity forecasting as a model, not a prophecy",
-  "Performance regression detection from histograms, not vibes",
+const groups = [
+  {
+    status: "In practice",
+    evidence: "practitioner-pattern" as const,
+    items: [
+      "Hypothesis generation from traces, with a human reviewing before any change.",
+      "Drafting and diagram assistance that is then checked against models and code.",
+      "Deterministic number checks (`npm run check`) as the authority over model agreement.",
+    ],
+  },
+  {
+    status: "Prototype",
+    evidence: "prototype" as const,
+    items: [
+      "A telemetry bundle: context builder → hypothesis generator → evidence retrieval → falsification checks → deterministic validator → reviewer → human decision.",
+      "The interactive labs on this site, including coordinated-omission correction.",
+    ],
+  },
+  {
+    status: "Proposed",
+    evidence: "proposed" as const,
+    items: [
+      "Autonomous experiment generation with abort conditions.",
+      "Closed-loop production change from a model output.",
+    ],
+  },
+  {
+    status: "Research topic",
+    evidence: "research-topic" as const,
+    items: [
+      "Unsupported quantitative claim rate and false-positive rate for generated hypotheses.",
+      "Time to first useful investigation step as an evaluation measure.",
+    ],
+  },
 ];
+
+const bundle = [
+  "Context builder",
+  "Hypothesis generator",
+  "Evidence retrieval",
+  "Falsification checks",
+  "Deterministic validator",
+  "Reviewer",
+  "Human decision",
+];
+
+const demo = {
+  telemetry: "Synthetic histogram: gateway mean 42 ms, client-op p99 1.9 s, thread-pool wait climbing.",
+  hypotheses: [
+    "CPU saturation on the edge",
+    "Wrong aggregation hiding queue time",
+    "Retry amplification of a slow dependency",
+  ],
+  required: "Queue time vs service time on the user-visible operation; retry rate vs offered load.",
+  supporting: "Thread-pool occupancy and client-side histogram moving together.",
+  counter: "Gateway mean remaining flat does not falsify a tail problem.",
+  validation: "Split the histogram on wait vs service; disable retries in a lab replay.",
+  unsupported: "Any invented production RPS, customer name, or 'we reduced p99 by 40%'.",
+  decision: "Human decides whether to change retry policy. The model does not roll back.",
+};
 
 export default function AiAssistedPage() {
   return (
@@ -31,16 +79,55 @@ export default function AiAssistedPage() {
         AI-Assisted Performance & Reliability Engineering
       </h1>
       <p className="mt-6 leading-7 text-muted-foreground">
-        Classical performance work — workload models, queues, traces, capacity
-        — is the substrate. Models sit on top as research and drafting
-        assistants. They do not get to invent SLOs, production numbers, or
-        rollbacks.
+        Thesis: AI proposes; measurements, traces, and experiments validate.
+        Proposed autonomy is not listed as delivered practice.
       </p>
-      <ul className="mt-8 list-disc space-y-2 pl-5 text-muted-foreground">
-        {themes.map((t) => (
-          <li key={t}>{t}</li>
+      <div className="mt-10 grid gap-4">
+        {groups.map((group) => (
+          <Card key={group.status}>
+            <CardHeader>
+              <EvidenceBadge kind="labs" evidenceType={group.evidence} />
+              <CardTitle>{group.status}</CardTitle>
+              <CardDescription>
+                <ul className="mt-2 list-disc space-y-1 pl-4">
+                  {group.items.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </CardDescription>
+            </CardHeader>
+          </Card>
         ))}
-      </ul>
+      </div>
+      <h2 className="mt-12 text-xl font-semibold">Telemetry bundle</h2>
+      <ol className="mt-4 list-decimal space-y-2 pl-5 text-muted-foreground">
+        {bundle.map((step) => (
+          <li key={step}>{step}</li>
+        ))}
+      </ol>
+      <h2 className="mt-12 text-xl font-semibold">Synthetic demonstration</h2>
+      <p className="mt-3 text-sm text-muted-foreground">
+        Teaching scenario. Not a production incident.
+      </p>
+      <dl className="mt-4 grid gap-3 text-sm">
+        <Demo k="Input telemetry" v={demo.telemetry} />
+        <Demo k="Generated hypotheses" v={demo.hypotheses.join("; ")} />
+        <Demo k="Required evidence" v={demo.required} />
+        <Demo k="Supporting evidence" v={demo.supporting} />
+        <Demo k="Counterevidence" v={demo.counter} />
+        <Demo k="Validation" v={demo.validation} />
+        <Demo k="Unsupported-claim detection" v={demo.unsupported} />
+        <Demo k="Reviewer decision" v={demo.decision} />
+      </dl>
+    </div>
+  );
+}
+
+function Demo({ k, v }: { k: string; v: string }) {
+  return (
+    <div className="border-b border-border/70 pb-2">
+      <dt className="font-mono text-xs text-muted-foreground">{k}</dt>
+      <dd className="mt-1 leading-6">{v}</dd>
     </div>
   );
 }

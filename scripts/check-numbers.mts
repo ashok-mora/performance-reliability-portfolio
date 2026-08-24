@@ -21,6 +21,7 @@ import {
   costPerMillionRequests,
   mmc,
   monthlyCost,
+  responsePercentile,
   responsePercentileApprox,
 } from "../src/lib/queueing.ts";
 
@@ -237,6 +238,13 @@ function checkModelInvariants() {
 
   // Saturation must be reported as unstable, not as a large number.
   expect(!mmc(1000, 0.045, 40).stable, "rho > 1 should be reported unstable");
+
+  // M/M/1 p99 is -ln(0.01)/(mu-lambda), which the convolution inversion must match.
+  const mm1p99 = responsePercentile(0.5, 1, 1, 0.99).latency;
+  expect(
+    Math.abs(mm1p99 - -Math.log(0.01) / 0.5) < 1e-5,
+    `M/M/1 p99 gave ${mm1p99}, expected ${-Math.log(0.01) / 0.5}`,
+  );
 
   // More servers must never increase modeled p99.
   let previous = Infinity;

@@ -1,65 +1,54 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
+import { Button } from "@/components/ui/button";
+import { simulateCoordinatedOmission, summarize } from "@/lib/coordinated-omission";
+import { useLabQuery } from "@/components/labs/use-lab-query";
 
-function mulberry32(seed: number) {
-  return function next() {
-    seed |= 0;
-    seed = (seed + 0x6d2b79f5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
+const defaults = {
+  tailWeight: 0.08,
+  tailScale: 3.2,
+  closedLoop: false,
+  seed: 7,
+};
 
-function lognormal(rand: () => number, mu: number, sigma: number) {
-  const u1 = rand() || 1e-12;
-  const u2 = rand() || 1e-12;
-  const z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
-  return Math.exp(mu + sigma * z);
-}
+export function LatencyPercentileExplorer({
+  query,
+}: {
+  query?: Record<string, string | string[] | undefined>;
+}) {
+  const { values, patch, reset } = useLabQuery(defaults, query);
+  const { tailWeight, tailScale, closedLoop, seed } = values;
 
-function percentile(sorted: number[], p: number) {
-  if (sorted.length === 0) return 0;
-  const idx = Math.min(sorted.length - 1, Math.floor((p / 100) * sorted.length));
-  return sorted[idx];
-}
+  const sim = useMemo(
+    () =>
+      simulateCoordinatedOmission({
+        durationSeconds: 12,
+        intendedIntervalSeconds: 0.02,
+        closedLoop,
+        seed,
+        tailWeight,
+        tailLogMean: tailScale,
+      }),
+    [tailWeight, tailScale, closedLoop, seed],
+  );
 
-export function LatencyPercentileExplorer() {
-  const [tailWeight, setTailWeight] = useState(0.08);
-  const [tailScale, setTailScale] = useState(3.2);
-  const [omit, setOmit] = useState(false);
+  const uncorrected = summarize(sim.uncorrected);
+  const corrected = summarize(sim.corrected);
+  const openLoop = summarize(sim.openLoop);
 
-  const stats = useMemo(() => {
-    const seed =
-      Math.round(tailWeight * 1000) * 10000 +
-      Math.round(tailScale * 100) * 10 +
-      (omit ? 1 : 0);
-    const rand = mulberry32(seed || 1);
-    const samples: number[] = [];
-    for (let i = 0; i < 6000; i++) {
-      const body = lognormal(rand, 2.2, 0.35);
-      const tail = lognormal(rand, tailScale, 0.4);
-      const v = rand() < tailWeight ? tail : body;
-      if (omit && v > 80) {
-        continue;
-      }
-      samples.push(v);
-    }
-    const sorted = samples.sort((a, b) => a - b);
-    const mean = sorted.reduce((a, b) => a + b, 0) / sorted.length;
-    return {
-      mean,
-      p50: percentile(sorted, 50),
-      p95: percentile(sorted, 95),
-      p99: percentile(sorted, 99),
-      p999: percentile(sorted, 99.9),
-      n: sorted.length,
-      max: sorted[sorted.length - 1] ?? 0,
-    };
-  }, [tailWeight, tailScale, omit]);
+  function exportCsv() {
+    const lines = ["kind,ms", ...sim.uncorrected.map((ms) => `uncorrected,${ms}`)];
+    const blob = new Blob([lines.join("\n")], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "coordinated-omission.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+  }
 
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_1fr]">
@@ -74,7 +63,7 @@ export function LatencyPercentileExplorer() {
             max={0.4}
             step={0.01}
             value={[tailWeight]}
-            onValueChange={(v) => setTailWeight(v[0] ?? tailWeight)}
+            onValueChange={(v) => patch({ tailWeight: v[0] ?? tailWeight })}
           />
         </div>
         <div>
@@ -87,46 +76,137 @@ export function LatencyPercentileExplorer() {
             max={4.2}
             step={0.05}
             value={[tailScale]}
-            onValueChange={(v) => setTailScale(v[0] ?? tailScale)}
+            onValueChange={(v) => patch({ tailScale: v[0] ?? tailScale })}
+          />
+        </div>
+        <div>
+          <div className="mb-2 flex justify-between">
+            <Label htmlFor="seed">Deterministic seed</Label>
+            <span className="font-mono text-xs">{seed}</span>
+          </div>
+          <Slider
+            id="seed"
+            min={1}
+            max={99}
+            step={1}
+            value={[seed]}
+            onValueChange={(v) => patch({ seed: v[0] ?? seed })}
           />
         </div>
         <label className="flex items-start gap-3 text-sm leading-6">
           <input
             type="checkbox"
             className="mt-1"
-            checked={omit}
-            onChange={(e) => setOmit(e.target.checked)}
+            checked={closedLoop}
+            onChange={(e) => patch({ closedLoop: e.target.checked })}
           />
           <span>
-            Simulate coordinated omission: drop samples slower than 80 ms as if
-            a closed-loop client never issued the next request.
+            Closed-loop issue timing: the next request starts only after the
+            previous completes. Intended constant-rate arrivals that never start
+            are omitted — not dropped for being slow.
           </span>
         </label>
+        <div className="flex flex-wrap gap-2">
+          <Button type="button" variant="outline" size="sm" onClick={reset}>
+            Reset
+          </Button>
+          <Button type="button" variant="outline" size="sm" onClick={exportCsv}>
+            Export uncorrected CSV
+          </Button>
+        </div>
         <p className="text-xs text-muted-foreground">
-          Samples are regenerated in the browser. They are a teaching model, not
-          captured production histograms.
+          Teaching model. Samples are regenerated in the browser from the seed.
         </p>
       </div>
-      <div className="rounded-xl border border-border bg-card p-5">
-        <p className="font-mono text-[11px] tracking-widest text-primary uppercase">
-          Same mean, different user pain
-        </p>
-        <dl className="mt-4 grid gap-3 text-sm">
-          <Stat k="n" v={stats.n.toLocaleString()} />
-          <Stat k="mean" v={`${stats.mean.toFixed(1)} ms`} />
-          <Stat k="p50" v={`${stats.p50.toFixed(1)} ms`} />
-          <Stat k="p95" v={`${stats.p95.toFixed(1)} ms`} />
-          <Stat k="p99" v={`${stats.p99.toFixed(1)} ms`} />
-          <Stat k="p99.9" v={`${stats.p999.toFixed(1)} ms`} />
-        </dl>
-        <p className="mt-5 text-sm leading-6 text-muted-foreground">
-          Increase the slow-path weight and watch p99 move while the mean stays
-          polite. Enable omission and the histogram becomes optimistic: the
-          client was blocked, so the slow work never entered the sample.
-        </p>
+      <div className="space-y-4">
+        <div className="rounded-xl border border-border bg-card p-5">
+          <p className="font-mono text-[11px] tracking-widest text-primary uppercase">
+            Intended vs issued
+          </p>
+          <dl className="mt-4 grid gap-3 text-sm">
+            <Stat k="Intended arrivals" v={sim.intendedArrivals.toLocaleString()} />
+            <Stat k="Issued (closed-loop completions)" v={sim.issued.toLocaleString()} />
+            <Stat k="Omitted scheduled requests" v={sim.omitted.toLocaleString()} />
+          </dl>
+        </div>
+        <ComparisonTable
+          uncorrected={uncorrected}
+          corrected={corrected}
+          openLoop={openLoop}
+        />
       </div>
     </div>
   );
+}
+
+function ComparisonTable({
+  uncorrected,
+  corrected,
+  openLoop,
+}: {
+  uncorrected: ReturnType<typeof summarize>;
+  corrected: ReturnType<typeof summarize>;
+  openLoop: ReturnType<typeof summarize>;
+}) {
+  const rows = [
+    ["n", uncorrected.n, corrected.n, openLoop.n],
+    ["mean (ms)", uncorrected.mean, corrected.mean, openLoop.mean],
+    ["p50", uncorrected.p50, corrected.p50, openLoop.p50],
+    ["p95", uncorrected.p95, corrected.p95, openLoop.p95],
+    ["p99", uncorrected.p99, corrected.p99, openLoop.p99],
+  ] as const;
+
+  return (
+    <div className="overflow-x-auto rounded-xl border border-border bg-card p-5">
+      <p className="font-mono text-[11px] tracking-widest text-primary uppercase">
+        Uncorrected vs expected-interval correction vs open-loop
+      </p>
+      <table className="mt-4 w-full min-w-[28rem] text-left text-sm">
+        <caption className="sr-only">
+          Percentiles for uncorrected closed-loop samples, expected-interval
+          correction, and open-loop intended arrivals
+        </caption>
+        <thead>
+          <tr className="border-b border-border text-muted-foreground">
+            <th scope="col" className="py-2 pr-3 font-mono text-xs">
+              Metric
+            </th>
+            <th scope="col" className="py-2 pr-3 font-mono text-xs">
+              Uncorrected
+            </th>
+            <th scope="col" className="py-2 pr-3 font-mono text-xs">
+              Corrected
+            </th>
+            <th scope="col" className="py-2 font-mono text-xs">
+              Open-loop
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(([label, a, b, c]) => (
+            <tr key={label} className="border-b border-border/60">
+              <th scope="row" className="py-2 pr-3 font-mono text-muted-foreground">
+                {label}
+              </th>
+              <td className="py-2 pr-3 font-mono">{format(a)}</td>
+              <td className="py-2 pr-3 font-mono">{format(b)}</td>
+              <td className="py-2 font-mono">{format(c)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="mt-4 text-sm leading-6 text-muted-foreground">
+        Closed-loop clients hide delay by failing to issue the next request.
+        Correction re-inflates missed intervals; it is not a measurement of
+        production. Open-loop is the comparison: every intended arrival is
+        issued regardless of in-flight work.
+      </p>
+    </div>
+  );
+}
+
+function format(value: number) {
+  return Number.isInteger(value) ? value.toLocaleString() : value.toFixed(1);
 }
 
 function Stat({ k, v }: { k: string; v: string }) {

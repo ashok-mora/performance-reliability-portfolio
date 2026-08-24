@@ -2,8 +2,13 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   images: {
-    // Pre-generated assets are WebP; the optimizer serves AVIF where accepted.
     formats: ["image/avif", "image/webp"],
+  },
+  async redirects() {
+    return [
+      { source: "/case-studies", destination: "/walkthroughs", permanent: false },
+      { source: "/articles", destination: "/writing", permanent: false },
+    ];
   },
 };
 

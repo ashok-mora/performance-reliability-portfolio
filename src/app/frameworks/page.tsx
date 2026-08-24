@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { EvidenceBadge } from "@/components/evidence-badge";
 import { listContent } from "@/lib/content";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -22,6 +23,7 @@ export default function FrameworksPage() {
           <Link key={item.slug} href={`/frameworks/${item.slug}`}>
             <Card className="hover:border-primary/40">
               <CardHeader>
+                <EvidenceBadge kind="frameworks" provenance={item.provenance} />
                 <CardTitle>{item.title}</CardTitle>
                 <CardDescription>{item.thesis ?? item.description}</CardDescription>
               </CardHeader>

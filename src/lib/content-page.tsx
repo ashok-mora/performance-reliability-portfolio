@@ -1,14 +1,12 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import {
-  getContent,
-  listContent,
-  provenanceLabels,
-  type ContentKind,
-} from "@/lib/content";
+import { getContent, listContent, type ContentKind } from "@/lib/content";
 import { renderMdx } from "@/components/mdx";
 import { Callout } from "@/components/callout";
-import { Badge } from "@/components/ui/badge";
+import { AuthorBox } from "@/components/author-box";
+import { CopyLink } from "@/components/copy-link";
+import { EvidenceBadge } from "@/components/evidence-badge";
 import { site } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -18,7 +16,21 @@ export function makeContentPages(kind: ContentKind, pathPrefix: string) {
     const { slug } = await params;
     const doc = getContent(kind, slug);
     if (!doc) return {};
-    return { title: doc.title, description: doc.description };
+    const canonical = `${site.url}${pathPrefix}/${doc.slug}`;
+    return {
+      title: doc.title,
+      description: doc.description,
+      authors: [{ name: site.name, url: `${site.url}/about` }],
+      alternates: { canonical },
+      openGraph: {
+        title: doc.title,
+        description: doc.description,
+        url: canonical,
+        type: "article",
+        publishedTime: doc.datePublished || doc.date || undefined,
+        modifiedTime: doc.dateModified || doc.date || undefined,
+      },
+    };
   }
 
   function generateStaticParams() {
@@ -31,25 +43,30 @@ export function makeContentPages(kind: ContentKind, pathPrefix: string) {
     if (!doc) notFound();
     const body = await renderMdx(doc.body);
     const url = `${site.url}${pathPrefix}/${doc.slug}`;
+    const published = doc.datePublished || doc.date;
+    const modified = doc.dateModified || doc.date;
+    const related = listContent(kind)
+      .filter((item) => item.slug !== doc.slug)
+      .slice(0, 3);
     const jsonLd = {
       "@context": "https://schema.org",
       "@type": "TechArticle",
       headline: doc.title,
       description: doc.description,
       abstract: doc.thesis,
-      datePublished: doc.date || undefined,
-      dateModified: doc.date || undefined,
+      datePublished: published || undefined,
+      dateModified: modified || undefined,
       keywords: doc.tags.join(", ") || undefined,
       inLanguage: "en",
       url,
       mainEntityOfPage: url,
-      author: { "@type": "Person", name: site.name, url: site.url },
+      author: {
+        "@type": "Person",
+        name: site.name,
+        url: `${site.url}/about`,
+        jobTitle: site.role,
+      },
       publisher: { "@type": "Person", name: site.name, url: site.url },
-      // State plainly whether the piece rests on lived experience, a teaching
-      // reconstruction, or public research.
-      creativeWorkStatus: doc.provenance
-        ? provenanceLabels[doc.provenance]
-        : undefined,
       isAccessibleForFree: true,
     };
 
@@ -59,28 +76,40 @@ export function makeContentPages(kind: ContentKind, pathPrefix: string) {
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        <p className="font-mono text-xs tracking-widest text-primary uppercase">
-          {pathPrefix.replace("/", "")}
-        </p>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "BreadcrumbList",
+              itemListElement: [
+                { "@type": "ListItem", position: 1, name: "Home", item: site.url },
+                {
+                  "@type": "ListItem",
+                  position: 2,
+                  name: pathPrefix.replace("/", ""),
+                  item: `${site.url}${pathPrefix}`,
+                },
+                { "@type": "ListItem", position: 3, name: doc.title, item: url },
+              ],
+            }),
+          }}
+        />
+        <div className="flex flex-wrap items-center gap-3">
+          <EvidenceBadge
+            kind={kind}
+            evidenceType={doc.evidenceType}
+            provenance={doc.provenance}
+          />
+          <p className="font-mono text-xs tracking-widest text-muted-foreground uppercase">
+            {pathPrefix.replace("/", "")}
+          </p>
+        </div>
         <h1 className="mt-3 text-3xl font-semibold tracking-tight">{doc.title}</h1>
-        <div className="mt-2 flex flex-wrap items-center gap-3">
-          {doc.date ? (
-            <p className="font-mono text-xs text-muted-foreground">{doc.date}</p>
-          ) : null}
-          {doc.provenance ? (
-            <Badge
-              variant={doc.provenance === "firsthand" ? "default" : "outline"}
-              title={
-                doc.provenance === "firsthand"
-                  ? "Backed by the author's own experience"
-                  : doc.provenance === "reconstructed"
-                    ? "A problem class rebuilt as a teaching walkthrough, with synthetic or modeled telemetry"
-                    : "Analysis of public material, models, and published work"
-              }
-            >
-              {provenanceLabels[doc.provenance]}
-            </Badge>
-          ) : null}
+        <div className="mt-2 flex flex-wrap items-center gap-3 text-xs font-mono text-muted-foreground">
+          {published ? <span>Published {published}</span> : null}
+          {modified && modified !== published ? <span>Updated {modified}</span> : null}
+          <CopyLink url={url} />
         </div>
         {doc.thesis ? (
           <p className="mt-6 text-lg leading-7 text-muted-foreground">{doc.thesis}</p>
@@ -90,10 +119,43 @@ export function makeContentPages(kind: ContentKind, pathPrefix: string) {
             {doc.disclaimer}
           </Callout>
         ) : null}
-        <div className="mt-8">{body}</div>
+        <TableOfContents body={doc.body} />
+        <div className="prose-headings mt-8">{body}</div>
+        <AuthorBox />
+        {related.length > 0 ? (
+          <section className="mt-10">
+            <h2 className="text-lg font-semibold">Related</h2>
+            <ul className="mt-3 list-disc space-y-2 pl-5 text-sm">
+              {related.map((item) => (
+                <li key={item.slug}>
+                  <Link href={`${pathPrefix}/${item.slug}`} className="underline decoration-primary/50">
+                    {item.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
       </article>
     );
   }
 
   return { generateMetadata, generateStaticParams, Page };
+}
+
+function TableOfContents({ body }: { body: string }) {
+  const headings = [...body.matchAll(/^## (.+)$/gm)].map((match) => match[1]!);
+  if (headings.length < 3) return null;
+  return (
+    <nav aria-label="Table of contents" className="mt-8 rounded-xl border border-border bg-card p-4 print:hidden">
+      <p className="font-mono text-xs tracking-widest text-muted-foreground uppercase">
+        Contents
+      </p>
+      <ol className="mt-3 list-decimal space-y-1 pl-5 text-sm">
+        {headings.map((heading) => (
+          <li key={heading}>{heading.replace(/[*`]/g, "")}</li>
+        ))}
+      </ol>
+    </nav>
+  );
 }

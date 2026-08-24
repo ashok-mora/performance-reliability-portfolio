@@ -45,9 +45,9 @@ MDX (and notes) live in Git:
 - `/content/labs`
 - `/content/frameworks`
 
-Signature framework: **Performance Engineering Lifecycle** (Demand → Workload Modeling → Measurement → Bottleneck Analysis → Capacity Modeling → Optimization → Reliability Validation → Production Feedback).
+Signature framework: **Performance Engineering Lifecycle** (Demand → Workload Modeling → Measurement → Bottleneck Analysis → Capacity Modeling → Optimization → Resilience Validation → Production Feedback).
 
-Cost and efficiency are treated as a **constraint inside Capacity Modeling and Optimization**, not as a separate FinOps topic. The working unit is cost per SLO-compliant request. Never quote a cloud provider's prices as fact: prices are user inputs or explicitly cited list rates. Always separate rate effects (price per unit of capacity) from efficiency effects (capacity per unit of useful work).
+Cost and efficiency are treated as a **constraint inside Capacity Modeling and Optimization**, not as a separate FinOps topic. The working unit is cost per successful request meeting the SLI threshold. Never quote a cloud provider's prices as fact: prices are user inputs or explicitly cited list rates. Always separate rate effects (price per unit of capacity) from efficiency effects (capacity per unit of useful work).
 
 Flagship topic: **AI-Assisted Performance & Reliability Engineering** — hypotheses from models, validation from traces and experiments.
 

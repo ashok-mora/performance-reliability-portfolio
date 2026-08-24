@@ -18,11 +18,11 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: `${site.name} · ${site.title}`,
+    default: `${site.name} · ${site.role}`,
     template: `%s · ${site.name}`,
   },
   description: site.description,
-  authors: [{ name: site.name, url: site.url }],
+  authors: [{ name: site.name, url: `${site.url}/about` }],
   openGraph: {
     title: `${site.name} · ${site.title}`,
     description: site.description,
@@ -53,25 +53,34 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "Person",
-    name: site.name,
-    jobTitle: site.title,
-    email: site.email,
-    url: site.url,
-    ...(profilePhoto.square
-      ? { image: `${site.url}${profilePhoto.square.src}` }
-      : {}),
-    knowsAbout: [
-      "Performance Engineering",
-      "Reliability Engineering",
-      "Distributed Systems",
-      "Observability",
-      "Cloud Performance",
-      "AI-assisted Engineering",
-    ],
+    "@type": "ProfilePage",
+    url: `${site.url}/about`,
+    mainEntity: {
+      "@type": "Person",
+      name: site.name,
+      jobTitle: site.role,
+      email: site.email,
+      url: `${site.url}/about`,
+      ...(site.github ? { sameAs: [site.github] } : {}),
+      ...(profilePhoto.square
+        ? { image: `${site.url}${profilePhoto.square.src}` }
+        : {}),
+      knowsAbout: [
+        "Performance Engineering",
+        "Reliability Engineering",
+        "Distributed Systems",
+        "Observability",
+        "Cloud Performance",
+        "AI-assisted Engineering",
+      ],
+    },
   };
 
   return (

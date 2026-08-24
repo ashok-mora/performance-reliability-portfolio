@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { EvidenceBadge } from "@/components/evidence-badge";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { labs } from "@/lib/labs";
 
@@ -24,6 +25,7 @@ export default function LabsPage() {
           <Link key={lab.slug} href={`/labs/${lab.slug}`}>
             <Card className="h-full hover:border-primary/40">
               <CardHeader>
+                <EvidenceBadge kind="labs" />
                 <p className="font-mono text-xs text-primary">{lab.stage}</p>
                 <CardTitle>{lab.title}</CardTitle>
                 <CardDescription>{lab.description}</CardDescription>

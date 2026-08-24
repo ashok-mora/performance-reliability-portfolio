@@ -14,7 +14,7 @@ tags:
 ---
 
 <Callout tone="claim" title="Thesis">
-“We reduced spend by 30%” is not an engineering result. The engineering result is a change in **cost per SLO-compliant request** at a stated demand and a stated failure envelope. Without the SLO in the denominator, cost reduction and latency regression are the same operation described by different departments.
+“We reduced spend by 30%” is not an engineering result. The engineering result is a change in **cost per successful request meeting the SLI threshold** at a stated demand and a stated failure envelope. Without that threshold in the denominator, cost reduction and latency regression are the same operation described by different departments.
 </Callout>
 
 ## Cost is a capacity question wearing a finance costume
@@ -31,7 +31,7 @@ Three denominators get confused constantly:
 | --- | --- | --- |
 | Monthly spend | the invoice | grows with success, says nothing about efficiency |
 | Cost per request | throughput efficiency | improves while users suffer |
-| Cost per SLO-compliant request | efficiency at a promise | requires you to define the promise |
+| Cost per in-threshold successful request | efficiency at a promise | requires you to define the promise |
 
 Only the third one can be optimized without lying. A request that timed out, was retried twice, and finally succeeded consumed three units of capacity and delivered one unit of value — at a latency the user already rejected. Divide by *successful, in-threshold* requests and retries stop looking free.
 
@@ -117,7 +117,7 @@ Commitments, reservations, spot capacity, and negotiated rates change the price 
 Report them separately:
 
 - **Rate effects** — price per server-hour
-- **Efficiency effects** — server-hours per million SLO-compliant requests
+- **Efficiency effects** — server-hours per million in-threshold successful requests
 
 Spot and preemptible capacity deserve a specific caution: they are a reliability input priced as a cost input. Interruption is a load pattern. If your workload cannot absorb sudden capacity loss without violating an SLO, the discount is being paid for out of the error budget.
 
@@ -129,7 +129,7 @@ Cost regressions should be detected the way latency regressions are: continuousl
 - Alert on unit-cost regression, not just on total spend
 - Attribute to the service and route, not just the account
 - Track it beside p99 on the same dashboard, because they trade against each other
-- Include retry-inflated attempts in the numerator and only SLO-compliant successes in the denominator
+- Include retry-inflated attempts in the numerator and only in-threshold successes in the denominator
 
 Once unit cost is a first-class signal, cost optimization stops being an annual campaign and becomes an ordinary performance regression workflow — which is exactly where it belongs.
 

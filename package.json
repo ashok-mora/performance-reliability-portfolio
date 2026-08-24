@@ -12,7 +12,8 @@
     "review": "node --env-file-if-exists=.env.local scripts/review-content.mjs",
     "check:numbers": "node --experimental-strip-types --no-warnings scripts/check-numbers.mts",
     "check:provenance": "node --experimental-strip-types --no-warnings scripts/check-provenance.mts",
-    "check": "npm run check:secrets && npm run check:numbers && npm run check:provenance",
+    "test": "node --experimental-strip-types --no-warnings --test src/lib/*.test.ts",
+    "check": "npm run check:secrets && npm run check:numbers && npm run check:provenance && npm test",
     "check:secrets": "node --experimental-strip-types --no-warnings scripts/check-secrets.mts",
     "env:init": "node scripts/env-init.mjs",
     "prepare": "git config core.hooksPath .githooks || true"
