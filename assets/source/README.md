@@ -7,7 +7,7 @@ Place original, full-resolution photographs here. They are the input to
 Expected file for the current profile photo:
 
 ```
-assets/source/IMG_6791.JPG
+assets/source/amora.JPG
 ```
 
 Then:
@@ -27,7 +27,7 @@ portrait, override the crop anchors rather than editing the photo:
 ```bash
 # subject centred at 48% of width, head top at 6% of height,
 # 4:5 crop covering 65% of the source height
-npm run images:profile -- assets/source/IMG_6791.JPG \
+npm run images:profile -- assets/source/amora.JPG \
   --center-x=0.48 --head-top=0.06 --portrait-coverage=0.65
 ```
 

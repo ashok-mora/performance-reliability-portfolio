@@ -193,7 +193,7 @@ The profile crops are generated from an original photograph rather than
 committed by hand:
 
 ```bash
-cp /path/to/IMG_6791.JPG assets/source/IMG_6791.JPG
+cp /path/to/amora.JPG assets/source/amora.JPG
 npm run images:profile
 ```
 

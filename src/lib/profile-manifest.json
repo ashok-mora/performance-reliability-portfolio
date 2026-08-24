@@ -1,7 +1,7 @@
 {
   "available": true,
-  "source": "IMG_6791.JPG",
-  "generatedAt": "2026-08-24T07:32:59.785Z",
+  "source": "amora.JPG",
+  "generatedAt": "2026-08-24T07:45:23.731Z",
   "note": "Geometric crops of the source photograph. No retouching or generative edits.",
   "crop": {
     "centerX": 0.52,
@@ -16,12 +16,12 @@
     "src": "/images/profile/ashok-mora-portrait-1200.webp",
     "width": 1200,
     "height": 1500,
-    "blurDataURL": "data:image/webp;base64,UklGRp4AAABXRUJQVlA4IJIAAAAQBACdASoQABQAPu1iqU2ppaOiMAgBMB2JZQAAWo+3PvIbWjMJ3T3ygAD946/ZmQM4M5wqxXccDbvWu2L4H14D7VJYW/SrlySewDbOZfdnVul8EBkqwp09tsNmV+5Rg7CRxlmy5bl1NNwhmdAQBVaw5/8QepMs47J1lfCngLcxaE5F0D0sCht8yhfpKwT1gx0AAA==",
+    "blurDataURL": "data:image/webp;base64,UklGRpgAAABXRUJQVlA4IIwAAAAQBACdASoQABQAPu1iqU2ppaOiMAgBMB2JQBYheABXAHAdvhq0PffSAAD+34nsovvHZ8+6bAVxjVATnUedYK20z/ECzzHUY6cFf7lkzW8Yf6ONRVhGknMjK7O8wPTy0NQZFrXVYhCsrfrugQwBUUesFjMMEra379oEuYKYTlwSRldcPEZoQgyIKYAAAA==",
     "crop": {
-      "left": 133,
+      "left": 262,
       "top": 0,
-      "width": 599,
-      "height": 749
+      "width": 338,
+      "height": 422
     },
     "variants": [
       {
@@ -29,42 +29,42 @@
         "width": 1200,
         "height": 1500,
         "format": "webp",
-        "bytes": 60802
+        "bytes": 42612
       },
       {
         "src": "/images/profile/ashok-mora-portrait-1200.avif",
         "width": 1200,
         "height": 1500,
         "format": "avif",
-        "bytes": 46517
+        "bytes": 30791
       },
       {
         "src": "/images/profile/ashok-mora-portrait-800.webp",
         "width": 800,
         "height": 1000,
         "format": "webp",
-        "bytes": 37558
+        "bytes": 26188
       },
       {
         "src": "/images/profile/ashok-mora-portrait-800.avif",
         "width": 800,
         "height": 1000,
         "format": "avif",
-        "bytes": 30607
+        "bytes": 20630
       },
       {
         "src": "/images/profile/ashok-mora-portrait-400.webp",
         "width": 400,
         "height": 500,
         "format": "webp",
-        "bytes": 16330
+        "bytes": 11674
       },
       {
         "src": "/images/profile/ashok-mora-portrait-400.avif",
         "width": 400,
         "height": 500,
         "format": "avif",
-        "bytes": 12645
+        "bytes": 9622
       }
     ]
   },
@@ -72,12 +72,12 @@
     "src": "/images/profile/ashok-mora-square-1000.webp",
     "width": 1000,
     "height": 1000,
-    "blurDataURL": "data:image/webp;base64,UklGRooAAABXRUJQVlA4IH4AAABQAgCdASoQABAAA4BaJYwCdAYuva/FRH03gkAA/pG/PfGA2FJLbtR6d1F081iMvIdn8zPgqojB4CDRpXht1FMadh+U7Q6e6amXsmzJ40sx3bsubQW9TMzH+/qpOK/YiNOHujTBy8agTi9RbddlRiplB97chP7FTlAE23qdAAA=",
+    "blurDataURL": "data:image/webp;base64,UklGRpIAAABXRUJQVlA4IIYAAACwAgCdASoQABAAA4BaJYgCdH8Agoy3EPUlq4YR4wAA/u/8/mGW92pQDsLujf1uUiSGnGa/avcUN2lw80ap/lFmYYx5MJXx4Ds8SqK5B/3b4TNlhgAfTbYYDY0b/5De4PjRUyuuyb5Y/VJBLKSrKr6uZDUhekUiFrHEJt1dfEHs7hZcgAAAAA==",
     "crop": {
-      "left": 171,
-      "top": 11,
-      "width": 524,
-      "height": 524
+      "left": 283,
+      "top": 6,
+      "width": 296,
+      "height": 296
     },
     "variants": [
       {
@@ -85,42 +85,42 @@
         "width": 1000,
         "height": 1000,
         "format": "webp",
-        "bytes": 36076
+        "bytes": 29370
       },
       {
         "src": "/images/profile/ashok-mora-square-1000.avif",
         "width": 1000,
         "height": 1000,
         "format": "avif",
-        "bytes": 28366
+        "bytes": 21315
       },
       {
         "src": "/images/profile/ashok-mora-square-500.webp",
         "width": 500,
         "height": 500,
         "format": "webp",
-        "bytes": 15866
+        "bytes": 13130
       },
       {
         "src": "/images/profile/ashok-mora-square-500.avif",
         "width": 500,
         "height": 500,
         "format": "avif",
-        "bytes": 12615
+        "bytes": 10640
       },
       {
         "src": "/images/profile/ashok-mora-square-250.webp",
         "width": 250,
         "height": 250,
         "format": "webp",
-        "bytes": 7272
+        "bytes": 6082
       },
       {
         "src": "/images/profile/ashok-mora-square-250.avif",
         "width": 250,
         "height": 250,
         "format": "avif",
-        "bytes": 5660
+        "bytes": 4947
       }
     ]
   }

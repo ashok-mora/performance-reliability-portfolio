@@ -20,7 +20,7 @@ import sharp from "sharp";
 
 const OUT_DIR = path.join("public", "images", "profile");
 const MANIFEST = path.join("src", "lib", "profile-manifest.json");
-const DEFAULT_SOURCE = path.join("assets", "source", "IMG_6791.JPG");
+const DEFAULT_SOURCE = path.join("assets", "source", "amora.JPG");
 const BASENAME = "ashok-mora";
 
 const defaults = {
@@ -98,7 +98,7 @@ async function main() {
         "Place the original file there (or pass a path as the first argument):",
         "",
         `  mkdir -p ${path.dirname(DEFAULT_SOURCE)}`,
-        `  cp /path/to/IMG_6791.JPG ${DEFAULT_SOURCE}`,
+        `  cp /path/to/amora.JPG ${DEFAULT_SOURCE}`,
         "  npm run images:profile",
         "",
         "Until then the site renders a monogram placeholder instead of a photo.",
