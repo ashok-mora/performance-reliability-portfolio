@@ -1,0 +1,6 @@
+{
+  "available": false,
+  "note": "Run `npm run images:profile` after placing the source photograph at assets/source/IMG_6791.JPG. Until then the site renders a monogram placeholder.",
+  "portrait": null,
+  "square": null
+}

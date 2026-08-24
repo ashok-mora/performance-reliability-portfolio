@@ -1,0 +1,19 @@
+---
+description: Technical-authority writing quality
+globs: content/**/*.{md,mdx}
+alwaysApply: false
+---
+
+# Content quality
+
+- No generic “10 AI trends” or “best practices” listicles.
+- Every substantial article needs an original technical thesis, stated early.
+- Prefer architecture diagrams, examples, benchmarks, or reproducible experiments.
+- Clearly distinguish firsthand experience from general research and from synthetic walkthroughs.
+- Target experienced engineers. Discuss latency percentiles, throughput, concurrency, capacity, saturation, workload modeling, bottlenecks, and validation where they belong.
+- Prefer measurements and engineering reasoning over generic recommendations.
+- Any figure presented as model output needs a `<name>.numbers.json` sidecar so
+  `npm run check:numbers` can recompute it. Never hand-write a table of modeled
+  numbers.
+- `npm run review` output in `reviews/` is advisory. Do not cite it as
+  verification of a factual or numeric claim.

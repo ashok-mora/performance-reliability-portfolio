@@ -1,0 +1,127 @@
+---
+title: "The Right-Sizing That Looked Free at the Mean and Went Unstable at the Peak"
+description: "A reconstructed cost review that removed a third of a fleet on 34% mean CPU. Every number in the savings report was true, and the fleet could no longer absorb its own daily peak."
+date: "2026-08-22"
+thesis: "Between 60 workers and 40 workers the modeled p99 at mean demand is identical. That flat region is where bad capacity decisions get approved."
+provenance: reconstructed
+disclaimer: "Anonymized engineering walkthrough. Demand, service time, and the $0.09 per worker-hour price are synthetic inputs; latency and utilization figures are M/M/c model output, not measurements from any production system."
+tags:
+  - cost-optimization
+  - capacity-modeling
+  - retries
+  - saturation
+---
+
+<Callout tone="warn" title="Walkthrough, not a war story">
+The tables below are output from the queueing model behind the{" "}
+<a href="/labs/efficiency-frontier">efficiency frontier lab</a>: M/M/c with
+Poisson arrivals, exponential service, one shared queue, and one request per
+worker at a time. They demonstrate a mechanism. They are not a claim about a
+specific employer or customer.
+</Callout>
+
+<Callout title="What the model can and cannot say here">
+Every figure below is a **steady-state** result, so each arrival rate is treated
+as if sustained indefinitely. For the 90-second burst described later that is a
+*sustained-rate counterfactual* — a capacity bound answering "what if this rate
+continued" — not a model of the burst itself. A finite burst produces a finite
+transient backlog that drains once demand falls; modeling that properly needs a
+transient queue or a discrete-event simulation, which this piece does not
+attempt. Where ρ ≥ 1 the tables say "no steady state" rather than giving a
+number, because the stationary response-time distribution does not exist there.
+</Callout>
+
+## The proposal
+
+A read-heavy service ran 60 workers at 45 ms mean service time. Mean CPU over 30 days was 34%. A cost review recommended 40 workers, projecting a third off the service's compute line. The reasoning was explicit: utilization is low, the service has never paged, and the reduction still leaves plenty of CPU headroom.
+
+The proposal did not mention the peak arrival rate, the retry policy, queue time, or a latency SLO. There was no SLO.
+
+One thing the proposal and the model do not share is a unit. Mean CPU is not the same quantity as the model's per-server utilization: the model's ρ is *occupancy of the constrained server*, and a read-heavy worker waiting on a downstream read is fully occupied while burning very little CPU. So 34% CPU and a modeled ρ = 0.45 are not in contradiction, and neither one refutes the other. That mismatch is the actual defect in the review: it measured a resource that was not the constraint. Making the two commensurable requires knowing what a worker does while a request is in flight — which is exactly the measurement nobody had.
+
+## Why the proposal looked correct
+
+Model the service at its mean demand of 600 RPS, and the review is right — strikingly right:
+
+| Workers | ρ at 600 RPS | Mean response | p99 (model) | Cost / 1M req | Monthly |
+| --- | --- | --- | --- | --- | --- |
+| 60 | 0.45 | 45 ms | 207 ms | $2.50 | $3,942 |
+| 52 | 0.52 | 45 ms | 207 ms | $2.17 | $3,416 |
+| 50 | 0.54 | 45 ms | 207 ms | $2.08 | $3,285 |
+| 45 | 0.60 | 45 ms | 207 ms | $1.87 | $2,957 |
+| 40 | 0.68 | 45 ms | 208 ms | $1.67 | $2,628 |
+
+At mean demand, removing a third of the fleet costs **one millisecond** of modeled p99. This is not a rounding artifact and it is not a trick: with 40 shared servers at ρ = 0.68, Erlang C is small, almost nothing queues, and the tail is dominated by service time rather than waiting. Pooling is doing real work here.
+
+That flat region is genuine, and it is exactly why mean-based right-sizing keeps getting approved. The model agrees with the cost review, right up until you change the question.
+
+<QueueingCurve caption="The knee is not visible from the flat region. Synthetic M/M/1 curve." />
+
+## The question the review did not ask
+
+Mean demand was 600 RPS. The daily peak minute was 950 RPS, driven by a scheduled upstream job in bursts of roughly 90 seconds.
+
+| Workers | ρ at 950 RPS | Mean response | p99 (model) |
+| --- | --- | --- | --- |
+| 60 | 0.71 | 45 ms | 207 ms |
+| 52 | 0.82 | 46 ms | 219 ms |
+| 50 | 0.85 | 46 ms | 226 ms |
+| 45 | 0.95 | 58 ms | 291 ms |
+| 40 | **> 1** | no steady state | no steady state |
+
+At 40 workers, 950 RPS arrives faster than the fleet can serve it, so backlog grows for as long as the rate persists. Note what this does *not* say: the burst lasts 90 seconds, so the queue does not grow without limit and the service is not simply "unable to serve peak." A finite burst can be absorbed as backlog and drained afterwards. Whether that is acceptable depends on things the steady-state model does not contain — burst duration, starting queue depth, queue and connection limits, client deadlines, timeout placement, and drain time.
+
+The defensible statement is narrower and still damaging: during the burst, arrivals exceed nominal service capacity, so backlog accumulates until demand falls or work is rejected. Latency during that window is governed by the transient, not by any percentile in this table.
+
+## Then the client makes it worse
+
+The service's callers timed out at one second and retried twice, with no retry budget.
+
+Retry amplification is not really an independent input: it is feedback. How much extra load appears depends on the response-time distribution, where the timeout sits relative to it, whether timed-out work keeps consuming capacity, retry delay, and the error rate — all of which are themselves affected by the added load. Modeling that properly is a fixed-point problem. What follows instead *imposes* a 20% amplification exogenously and asks what the fleet would do, which is a sensitivity check rather than a prediction. The real amplification could be smaller, or much larger.
+
+| Workers | ρ at 1,140 RPS | p99 (model) |
+| --- | --- | --- |
+| 60 | 0.86 | 222 ms |
+| 52 | 0.99 | 496 ms |
+| 50 | **> 1** | no steady state |
+| 45 | **> 1** | no steady state |
+| 40 | **> 1** | no steady state |
+
+This is the part that inverts the whole exercise. The original 60 workers was not idle capacity that nobody had noticed. It was — accidentally or by someone's forgotten judgment — a fleet that still holds a steady state under peak demand *with* imposed amplification, at ρ = 0.86. The 34% mean CPU figure was measuring a resource that was not the constraint, so it could not have shown that the headroom was unnecessary.
+
+Autoscaling did not rescue the reduced fleet either. Scaling was on CPU with a 3-minute evaluation window plus roughly 2 minutes to serve traffic; the bursts were 90 seconds long. Capacity arrived after the incident and was removed before the next one.
+
+## What was actually available
+
+The saving was real, but it was on the other side of two engineering changes rather than on the other side of a slider:
+
+| Change | Min workers for 250 ms p99 at peak | Monthly | Cost / 1M req at mean |
+| --- | --- | --- | --- |
+| Nothing (retries uncapped, +20%) | 56 | $3,679 | $2.33 |
+| Retry budget caps amplification at +5% | 49 | $3,219 | $2.04 |
+| Retry budget **and** 7 ms of work removed per request | 41 | $2,694 | $1.71 |
+
+The cost review's target of 40 workers was almost exactly right as a *destination*. It was unreachable as a *starting move*. Capping retries bought 11 workers. Removing 7 ms of work per request — one redundant serialization and an over-fetch — bought 8 more. Deleting headroom bought an outage.
+
+## The mechanism, stated plainly
+
+1. **Utilization is set by the peak arrival process, not the 30-day mean.** A capacity decision validated at the mean is validated in the region where the answer does not depend on the decision.
+2. **Pooling flattens the safe region, which hides the transition.** Many shared servers make moderate utilization genuinely cheap in latency terms — and then behaviour changes character as ρ approaches 1, where steady-state percentiles stop existing and the question becomes how long the overload lasts.
+3. **Retries convert latency into demand, as feedback.** An unbudgeted retry policy means the system's worst moment is also its highest offered load, which is precisely when capacity was removed.
+4. **Autoscaling slower than the burst provides no protection.** It bills for capacity after the damage.
+5. **Measure the constraining resource.** CPU was not it. A utilization number for the wrong resource cannot justify a capacity change, in either direction.
+
+## What a defensible version looks like
+
+1. Define the SLO before touching capacity. Cost work without one is untyped.
+2. Size against the peak arrival process and the burst shape, not the mean.
+3. Model the retry-amplified peak as the real demand, then cap it with a retry budget so the amplifier is bounded.
+4. Measure queue time separately from service time before removing anything.
+5. Scale on queue depth or in-flight concurrency — a leading signal — rather than CPU.
+6. Remove work per request first: it improves cost, latency, and stability at once.
+7. Validate the new sizing with an arrival-rate load test that replays the burst and includes the retrying client.
+8. Report rate savings and efficiency savings separately, against SLO-compliant successes.
+
+<Callout title="Where this sits in PEL">
+Demand and Workload Modeling were skipped, Measurement reported a mean of the wrong resource, and Capacity Modeling was replaced by an intuition about CPU headroom. Optimization then "succeeded" against a metric nobody had agreed to. Production Feedback is what eventually reported the truth, at the cost of a paging rotation.
+</Callout>

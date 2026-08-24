@@ -1,0 +1,15 @@
+---
+title: "Working note: open vs closed loops"
+description: "A short field note on why VU count is the wrong knob for many internet systems."
+date: "2026-08-20"
+provenance: research
+tags:
+  - notes
+  - load-testing
+---
+
+Closed loop: you hold concurrency. Arrival rate is an output.
+
+Open loop: you hold intended arrival times. Concurrency is an output.
+
+Most “we tested 500 users” conversations are closed-loop theater applied to open-loop production. Write the control variable on the experiment before arguing about tools.

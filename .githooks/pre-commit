@@ -1,0 +1,17 @@
+#!/bin/sh
+# Block commits that contain credentials.
+#
+# Enabled by `npm install` (the prepare script sets core.hooksPath), or
+# manually with:
+#
+#   git config core.hooksPath .githooks
+#
+# Bypass only if you are certain:  git commit --no-verify
+
+if ! npm run --silent check:secrets; then
+  echo ""
+  echo "pre-commit: refusing to commit a credential."
+  echo "Put real values in .env.local (gitignored) or in the Cursor dashboard"
+  echo "under Cloud Agents > Secrets."
+  exit 1
+fi

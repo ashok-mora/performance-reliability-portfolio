@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Ashok Mora">
+  <rect width="64" height="64" rx="12" fill="#141b26" />
+  <!-- Rising latency-percentile curve: the site's subject, not decoration. -->
+  <path
+    d="M8 52 C 24 51, 36 47, 44 38 S 52 20, 56 10"
+    fill="none"
+    stroke="#e8b64a"
+    stroke-width="4"
+    stroke-linecap="round"
+  />
+  <path d="M8 52 H 56" stroke="#3d4757" stroke-width="3" stroke-linecap="round" />
+  <path d="M8 52 V 12" stroke="#3d4757" stroke-width="3" stroke-linecap="round" />
+</svg>

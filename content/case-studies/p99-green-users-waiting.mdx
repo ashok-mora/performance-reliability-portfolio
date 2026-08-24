@@ -1,0 +1,63 @@
+---
+title: "The p99 Was Green and Users Were Still Waiting"
+description: "A reconstructed walkthrough of queueing delay hidden by the wrong aggregation: means on a gateway, percentiles on a dependency, and a retry policy that turned slowness into load."
+date: "2026-06-04"
+thesis: "The bottleneck was not CPU. It was a saturated thread pool whose delay never appeared in the dashboard the team trusted."
+provenance: reconstructed
+disclaimer: "Anonymized engineering walkthrough with synthetic telemetry. Not a claim about a specific employer, customer, or production incident."
+featured: true
+tags:
+  - queueing
+  - saturation
+  - retries
+  - observability
+---
+
+<Callout tone="warn" title="Walkthrough, not a war story">
+Numbers below are constructed to teach a mechanism. They are not measured results from a named system.
+</Callout>
+
+## Symptom
+
+User-facing success rate stayed above 99.5%. Gateway mean latency was 42 ms. Support still reported “the app is stuck” during a weekday peak. The trusted chart was a 1-minute mean on the edge.
+
+## Wrong question
+
+The team asked “is the service up?” and “is average latency OK?” The better questions:
+
+- Which operation is slow for whom?
+- Is the server-side histogram shifting, or only the client?
+- What is queue time vs service time?
+- Are retries increasing offered load?
+
+## What a better instrumentation split showed
+
+Synthetic reconstruction:
+
+| Signal | Baseline | Peak |
+| --- | --- | --- |
+| Gateway mean | 40 ms | 42 ms |
+| User-op p99 (client) | 180 ms | 1.9 s |
+| Handler CPU | 35% | 41% |
+| Worker pool queue time p99 | 4 ms | 1.6 s |
+| Downstream p99 | 18 ms | 22 ms |
+| Retry rate | 0.4% | 7% |
+
+The handler was not slow. Admission to the handler was slow. CPU never screamed. The pool did.
+
+## Mechanism
+
+A modest increase in downstream variance stretched hold time on a fixed-size worker pool. Queueing delay dominated. Clients timed out at 1s and retried, so λ increased while W increased — the opposite of a stable Little’s Law regime. Gateway means stayed calm because fast health checks and cached GETs still dominated the average.
+
+<QueueingCurve />
+
+## Correction pattern
+
+1. Split wait time vs processing time in traces (span events or explicit metrics).
+2. SLO on the user operation’s p99, not the gateway mean.
+3. Shed or shed-and-signal when queue time exceeds a budget; do not let retries freely multiply.
+4. Load-test the *retrying client* against a slowed dependency, not only the happy path.
+
+## What this is evidence of
+
+Not heroics. A repeatable class of failure: **the dashboard aggregated away the queue**, and **the client amplified the queue**. The Performance Engineering Lifecycle step that was skipped was measurement design, not tooling.

@@ -1,0 +1,48 @@
+{
+  "source": "content/case-studies/rightsizing-that-cost-more.mdx",
+  "model": "M/M/c, Erlang-C wait percentile plus exponential service percentile",
+  "serviceSeconds": 0.045,
+  "pricePerServerHour": 0.09,
+  "sloMs": 250,
+  "meanArrivalRate": 600,
+  "scenarios": [
+    {
+      "label": "mean demand",
+      "arrivalRate": 600,
+      "rows": [
+        { "servers": 60, "rho": "0.45", "meanMs": 45, "p99Ms": 207, "unitCost": "2.50", "monthly": "3,942" },
+        { "servers": 52, "rho": "0.52", "meanMs": 45, "p99Ms": 207, "unitCost": "2.17", "monthly": "3,416" },
+        { "servers": 50, "rho": "0.54", "meanMs": 45, "p99Ms": 207, "unitCost": "2.08", "monthly": "3,285" },
+        { "servers": 45, "rho": "0.60", "meanMs": 45, "p99Ms": 207, "unitCost": "1.87", "monthly": "2,957" },
+        { "servers": 40, "rho": "0.68", "meanMs": 45, "p99Ms": 208, "unitCost": "1.67", "monthly": "2,628" }
+      ]
+    },
+    {
+      "label": "daily peak",
+      "arrivalRate": 950,
+      "rows": [
+        { "servers": 60, "rho": "0.71", "meanMs": 45, "p99Ms": 207 },
+        { "servers": 52, "rho": "0.82", "meanMs": 46, "p99Ms": 219 },
+        { "servers": 50, "rho": "0.85", "meanMs": 46, "p99Ms": 226 },
+        { "servers": 45, "rho": "0.95", "meanMs": 58, "p99Ms": 291 },
+        { "servers": 40, "stable": false }
+      ]
+    },
+    {
+      "label": "peak with 20% retry amplification",
+      "arrivalRate": 1140,
+      "rows": [
+        { "servers": 60, "rho": "0.86", "p99Ms": 222 },
+        { "servers": 52, "rho": "0.99", "p99Ms": 496 },
+        { "servers": 50, "stable": false },
+        { "servers": 45, "stable": false },
+        { "servers": 40, "stable": false }
+      ]
+    }
+  ],
+  "minimumFleet": [
+    { "label": "retries uncapped (+20%)", "arrivalRate": 1140, "servers": 56, "monthly": "3,679", "unitCostAtMean": "2.33" },
+    { "label": "retry budget (+5%)", "arrivalRate": 998, "servers": 49, "monthly": "3,219", "unitCostAtMean": "2.04" },
+    { "label": "retry budget and 7 ms removed", "arrivalRate": 998, "serviceSeconds": 0.038, "servers": 41, "monthly": "2,694", "unitCostAtMean": "1.71" }
+  ]
+}

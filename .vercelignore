@@ -1,0 +1,20 @@
+# Never upload secrets. .env.local holds a real API key; Vercel environment
+# variables are configured in the dashboard, not shipped in the bundle.
+.env
+.env.*
+
+# Build output and dependencies are produced on the build machine.
+node_modules
+.next
+out
+
+# Local-only material.
+context/private
+reviews
+assets/source
+*.bundle
+tsconfig.tsbuildinfo
+
+# Version control and tooling.
+.git
+.githooks

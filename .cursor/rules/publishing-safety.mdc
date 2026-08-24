@@ -1,0 +1,19 @@
+---
+description: Publishing and confidentiality constraints
+alwaysApply: true
+---
+
+# Publishing safety
+
+- Never expose internal employer architecture.
+- Never expose customer information, identifiers, or confidential telemetry.
+- Never invent performance numbers, incident outcomes, awards, or talks.
+- Never publish automatically. Create a branch (or commit for review) and wait for human approval.
+- Label synthetic teaching data as synthetic. Label reconstructed walkthroughs as walkthroughs.
+- Never commit credentials. Real values belong in `.env.local` (gitignored) or in
+  the Cursor dashboard under Cloud Agents > Secrets. `.env.example` is tracked
+  and must stay empty.
+- Before `git add -A`, run `npm run check:secrets`. A tracked file that looks
+  like a template is still a tracked file.
+- If a credential is ever committed, say so immediately and tell the author to
+  revoke it first. Rewriting history does not un-leak a pushed secret.

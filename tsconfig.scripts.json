@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "types": ["node"],
+    "jsx": "preserve",
+    "plugins": []
+  },
+  "include": ["scripts/**/*.mts", "scripts/**/*.ts", "src/lib/queueing.ts"],
+  "exclude": []
+}

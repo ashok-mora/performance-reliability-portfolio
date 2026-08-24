@@ -1,0 +1,126 @@
+---
+title: "Why Load Testing Fails Before the First Request Is Sent"
+description: "Most failed performance programs never reach a useful measurement. They fail at workload modeling: arrival processes, mix, think time, warm-up, and the difference between concurrency and throughput."
+date: "2026-08-12"
+thesis: "A load test without an explicit workload model measures the test harness, not the system."
+featured: true
+provenance: research
+tags:
+  - workload-modeling
+  - load-testing
+  - percentiles
+  - coordinated-omission
+---
+
+<Callout tone="claim" title="Thesis">
+A load test that starts from “hit this URL with 500 users” has already decided the wrong experiment. Throughput, concurrency, arrival rate, and user behavior are different variables. Confusing them produces green dashboards and production incidents.
+</Callout>
+
+## The experiment is the workload, not the tool
+
+Teams often treat load testing as a late-stage ritual: scripts, a tool, a target RPS, a pass/fail against a mean latency. That sequence inverts the Performance Engineering Lifecycle. Demand is not yet named. The model of *who arrives, how often, with what think time, against which data, after which caches are warm* is the actual experiment design.
+
+If that model is implicit, the tool will still emit charts. Charts are not evidence that you tested the system you operate.
+
+## Concurrency is not throughput
+
+A closed-loop test with `N` virtual users and a think time of zero is a concurrency clamp. The arrival rate collapses whenever the system slows: clients wait, so they stop injecting work. Throughput then tracks the system’s current service rate, not the demand you claimed to apply.
+
+An open-loop, arrival-rate test keeps attempting to inject λ regardless of latency. That is closer to many internet-facing and event-driven systems, and it is also how timeout/retry storms behave: delayed work does not politely wait.
+
+Little’s Law still applies in both cases, but the *control variable* differs:
+
+| Control | What you hold | What floats |
+| --- | --- | --- |
+| Closed / VU | concurrency `N` | throughput, arrival gaps |
+| Open / arrival-rate | λ | concurrency, queue length |
+
+If production is open and the lab is closed, you are not reproducing saturation. You are reproducing a self-throttling client.
+
+## Arrival processes are not “500 users”
+
+“Users” is a theatrical unit. Production demand is a mixture:
+
+- Poisson-like interactive arrivals at modest rates
+- bursty fan-out from upstream jobs
+- batch windows
+- retry amplifiers after timeouts
+- crawler and webhook spikes
+- deploy-induced cache stampedes
+
+A constant RPS against a single URL with a unique cache key is a different universe from a read-heavy mix with 5% writes, Zipf key popularity, and a 12% retry rate after 200 ms.
+
+Write the model down before the script:
+
+1. Operation mix and payload sizes
+2. Key/data cardinality and popularity
+3. Think time or inter-arrival distribution
+4. Session vs one-shot
+5. Warm-up and cache fill
+6. Failure and retry policy of the *client*
+7. Success criteria as percentiles *and* error rates *and* saturation signals
+
+## Warm-up, caches, and lying histograms
+
+Cold JVM/JIT, empty connection pools, empty caches, and empty OS page cache all manufacture a first-minute tail that is real and also not the steady-state question you claimed to ask.
+
+The opposite lie is worse: a fully warm cache that production cannot stay in, because cardinality, TTL, or a deploy flushed it. A test that only measures the hot working set will bless a design whose p99 lives on the miss path.
+
+Measure both. Report which one you are claiming.
+
+<LatencyHistogram mu={2.3} sigma={0.7} caption="Synthetic latency histogram: a body plus a long miss-path tail. Not production data." />
+
+## Percentiles, not averages
+
+An average is a conservation-law quantity. Users do not experience conservation laws. They experience a sample from the tail of a mixture.
+
+If 96% of requests hit memory at 8 ms and 4% miss to storage at 240 ms, the mean can look like “success” while a substantial slice of sessions are unusable. SLO language should name the operation, the percentile, the window, and the exclusion rules (health checks, internal fan-out, etc.).
+
+## Coordinated omission
+
+When a closed-loop client waits on a slow request, it issues fewer requests during the bad interval. Those missing samples are exactly the ones that would have populated the tail. The reported percentile improves because the measurement skipped the outage.
+
+Gil Tene’s argument is operational, not academic: if your recorder only timestamps completed requests, and your injector only starts the next request after the last one finishes, you have coupled the sampling process to the failure mode.
+
+Fixes are mechanical:
+
+- Use an intended start time (schedule) rather than a completion-chained loop
+- Record wait time + service time
+- Include lost samples or coordinate with an open-loop arrival process
+- Cross-check with server-side histograms and queue depth
+
+## Saturation and capacity boundaries
+
+Passing a test at 40% CPU is not a capacity statement. The interesting experiment is the one that walks utilization toward the knee and records:
+
+- latency percentiles
+- queue depth / in-flight
+- timeout and retry rates
+- dependency saturation
+- GC, disk, and network wait
+- recovery after the offered load is reduced
+
+<QueueingCurve />
+
+When ρ is high, mean queueing delay is not linear. A “20% more traffic” plan that was calibrated in the linear region will fail at the knee. That is a modeling error, not bad luck.
+
+## Failure conditions belong in the workload
+
+Timeouts, 503s, degraded dependency latency, and retry budgets are part of demand. A reliability-relevant load test includes at least one run where a dependency is slow, not down — slow is how retry amplification is born.
+
+## Production correlation
+
+A lab result is a hypothesis about production. Treat it that way.
+
+Correlate:
+
+- lab operation mix vs production trace attributes
+- lab histograms vs production histograms (same boundaries)
+- lab saturation signals vs production USE/RED
+- lab failure injection vs incident class you actually fear
+
+If they disagree, believe production and repair the model. Do not repair the narrative.
+
+## What to do Monday
+
+Name the workload in writing. Choose open vs closed deliberately. Instrument for percentiles and queues. Warm the caches you claim, and the ones you do not. Include the miss path. Include retries. Stop when the model is wrong, not when the chart is green.

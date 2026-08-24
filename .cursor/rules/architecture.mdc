@@ -1,0 +1,14 @@
+---
+description: Next.js architecture and engineering standards
+globs: "{src,app,public}/**/*.{ts,tsx,js,jsx,css}"
+alwaysApply: false
+---
+
+# Architecture
+
+- Next.js App Router, TypeScript, Tailwind, shadcn/ui primitives.
+- MDX content is compiled from `/content` via `src/lib/content.ts` and `src/components/mdx.tsx`. Do not invent a CMS.
+- Reuse existing components (`src/components/site-header.tsx`, labs, PEL diagram, histograms) before adding new primitives.
+- Interactive tools live in `src/components/labs` and are registered in `src/lib/labs.ts`.
+- Run `npm run typecheck`, `npm run lint`, and `npm run build` before declaring work complete.
+- Keep the site technically dense: diagrams, code, models — not marketing layout for its own sake.

@@ -1,0 +1,72 @@
+---
+title: "Hypotheses Are Cheap; Validation Is Not"
+description: "How to use LLMs on telemetry without letting fluent explanations become operational decisions. A workflow from anomaly to falsifiable hypothesis to trace evidence."
+date: "2026-08-18"
+thesis: "AI can propose bottleneck stories. Only measurements, traces, and controlled experiments are allowed to close them."
+featured: true
+provenance: research
+tags:
+  - ai-assisted-engineering
+  - observability
+  - tracing
+  - validation
+---
+
+<Callout tone="claim" title="Thesis">
+The useful role of a model in performance and reliability work is not “root cause.” It is a generator of ranked, falsifiable hypotheses with explicit evidence requirements. Anything that cannot name the measurement that would disprove it is rhetoric.
+</Callout>
+
+## The failure mode is fluency
+
+Incident channels already suffer from the first plausible story winning. Language models accelerate that failure. They will connect a CPU graph, a deploy, and a p99 bump into a paragraph that sounds like an investigation. Correlation is not causation, and a paragraph is not a post-incident document.
+
+Treat the model as a junior analyst who has not been on call, has incomplete context, and will invent identifiers if you let it.
+
+## Context engineering for telemetry
+
+Garbage context produces confident garbage. Before any model sees an anomaly:
+
+- Bound the time window to the incident, plus a matched baseline
+- Include *exemplar traces* for slow and fast requests of the same route
+- Include service RED, and USE for the suspected resources
+- Include deploy/config events, but as timestamps, not as guilt
+- Strip customer identifiers and unneeded high-cardinality labels
+- State what is *missing* (no profiles, no lock traces, sampled traces, etc.)
+
+If the context cannot support a claim, the output must say so.
+
+## A working loop
+
+1. **Detect** — anomaly from histogram shift, SLO burn, or saturation, not from a vibes-based “AI ops” score.
+2. **Hypothesize** — the model proposes 3–7 causes, each with a predicted signature (e.g. “queue delay at service B, not handler CPU”).
+3. **Retrieve evidence** — traces, profiles, logs, and counters that would match that signature.
+4. **Falsify** — discard hypotheses whose signatures are absent.
+5. **Validate** — remaining claims get a deterministic check: query, experiment, or code path.
+6. **Decide** — a human owns mitigation. The model does not roll back production.
+
+This is multi-agent only in the boring sense: research, challenge, and write are different jobs. The Performance & Reliability Reviewer exists to attack step 2 before step 5 is skipped.
+
+## Hallucination safeguards
+
+Operationally useful rules:
+
+- No invented metric names, trace IDs, or percentages
+- Every quantitative claim must quote a provided series or say “not in context”
+- Distinguish “consistent with” from “caused by”
+- Prefer mechanisms (queueing, lock, GC, fan-out, retry amplification) over villains (the deploy, the intern, the cloud)
+- Stop conditions: if two independent evidence paths disagree, do not average them in prose
+
+## Autonomous experiments still need brakes
+
+Generating a load experiment or a feature flag is attractive. It is also a reliability event. Generated experiments require:
+
+- an explicit workload model
+- a blast-radius cap
+- abort on error-budget burn
+- no production writes from speculative tools without review
+
+AI-assisted engineering is a flagship topic on this site because it connects classical performance work to the next operating model — not because autonomy is the goal.
+
+## What this is not
+
+It is not a promise that models will run your SRE org. It is a refusal to publish ungrounded “AI will fix observability” essays. The interesting problem is *context, evidence, and validation* around systems that already have physics.

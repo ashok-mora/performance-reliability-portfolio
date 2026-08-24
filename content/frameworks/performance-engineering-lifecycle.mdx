@@ -1,0 +1,53 @@
+---
+title: "Performance Engineering Lifecycle"
+description: "A named working model: Demand → Workload Modeling → Measurement → Bottleneck Analysis → Capacity Modeling → Optimization → Reliability Validation → Production Feedback."
+date: "2026-08-01"
+thesis: "Performance work fails when steps are skipped or reordered, especially when measurement is asked to bless an unstated workload."
+featured: true
+provenance: research
+tags:
+  - framework
+  - pel
+---
+
+<PelDiagram />
+
+The Performance Engineering Lifecycle (PEL) is the signature model on this site. It is not a maturity theater. It is a dependency graph: later steps are invalid if earlier ones are fictional.
+
+## Demand
+
+Name the real sources of work: interactive users, batch, streams, cron, partners, retries, and internal fan-out. Demand is not “traffic.” It is a set of arrival processes with seasons and failure modes.
+
+## Workload Modeling
+
+Turn demand into an experiment and a capacity question. Mix, data, think time, open vs closed, warm-up, and popularity. If this step is a paragraph of guesses, every chart downstream is fan fiction.
+
+## Measurement
+
+Histograms, traces, profiles, queue time vs service time, and saturation. Averages are allowed as conservation checks, not as user experience.
+
+## Bottleneck Analysis
+
+The constraining resource, in the sense of the thing whose improvement would move the percentile you care about. Loud metrics are not bottlenecks.
+
+## Capacity Modeling
+
+Little’s Law, utilization, queueing approximations, and failure envelopes. Models bound; they do not replace the next step.
+
+Cost belongs here, as a constraint rather than a stage. Utilization is the exchange rate between money and latency, so a capacity model that omits price is incomplete and a cost target that omits an SLO is untyped. The working unit is **cost per SLO-compliant request**; see [the efficiency frontier](/labs/efficiency-frontier).
+
+## Optimization
+
+Change the bottleneck. Re-measure. Stop when the next bottleneck is a different resource or an economic limit. Order matters: remove work per request first, then move the frontier, then negotiate the price of a unit. Reversing that order buys a discount on waste.
+
+## Reliability Validation
+
+Load, latency, and failure together. Slow dependencies, retry policy, and load shedding. An SLO that has never been walked to the knee is a wish.
+
+## Production Feedback
+
+Compare lab histograms and models to production. Repair the model first. The loop is the product.
+
+<Callout title="How this site uses PEL">
+Articles, case studies, and labs are tagged to these stages on purpose. If a piece cannot say which stage it is in, it is not finished.
+</Callout>

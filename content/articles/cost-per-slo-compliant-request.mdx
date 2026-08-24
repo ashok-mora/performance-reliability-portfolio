@@ -1,0 +1,146 @@
+---
+title: "Cost Optimization Without an SLO Is a Latency Regression With a Discount"
+description: "Infrastructure cost work belongs inside capacity engineering. The unit is cost per request meeting your latency threshold, the constraint is convex queueing delay, and most reported savings are either discounts or deferred incidents."
+date: "2026-08-24"
+thesis: "You cannot optimize cost and latency independently: utilization is the exchange rate between them, and queueing delay is convex in utilization."
+featured: true
+provenance: research
+tags:
+  - cost-optimization
+  - capacity-modeling
+  - queueing
+  - utilization
+  - finops
+---
+
+<Callout tone="claim" title="Thesis">
+“We reduced spend by 30%” is not an engineering result. The engineering result is a change in **cost per SLO-compliant request** at a stated demand and a stated failure envelope. Without the SLO in the denominator, cost reduction and latency regression are the same operation described by different departments.
+</Callout>
+
+## Cost is a capacity question wearing a finance costume
+
+Most cost programs are run as procurement: find idle resources, buy commitments, downsize instances, delete orphans. That work is real, and it is also mostly bookkeeping. It does not touch the thing that determines whether a system is expensive: **how much useful work each unit of capacity performs before latency becomes unacceptable.**
+
+That is the Capacity Modeling stage of the [Performance Engineering Lifecycle](/frameworks/performance-engineering-lifecycle), not a separate discipline. Demand, workload model, and measurement all feed it. If you skipped them, your cost model is a spreadsheet of guesses with a currency symbol.
+
+## The unit that matters
+
+Three denominators get confused constantly:
+
+| Metric | What it measures | Failure mode |
+| --- | --- | --- |
+| Monthly spend | the invoice | grows with success, says nothing about efficiency |
+| Cost per request | throughput efficiency | improves while users suffer |
+| Cost per SLO-compliant request | efficiency at a promise | requires you to define the promise |
+
+Only the third one can be optimized without lying. A request that timed out, was retried twice, and finally succeeded consumed three units of capacity and delivered one unit of value — at a latency the user already rejected. Divide by *successful, in-threshold* requests and retries stop looking free.
+
+The name needs care, because a single request is not "SLO-compliant". An SLO is an aggregate objective over a window — 99.9% of valid requests under 300 ms over 28 days — and an individual request either meets the underlying SLI threshold or does not. So the unit is properly *cost per request meeting the SLI threshold*, and it means nothing until you have fixed all of:
+
+- which requests are eligible, and which are excluded (health checks, internal fan-out, expected rejections)
+- the correctness criterion, not just latency
+- the latency threshold and the evaluation window
+- how cancellations, shed load, and asynchronous work are counted
+- the route and operation mix, since the unit is not comparable across mixes
+- which costs are attributed to the numerator
+
+Pin those down or the metric is trivially gameable: it improves when you relax the threshold, shed expensive traffic, shift the mix toward cheap routes, or quietly exclude failures. A cost metric that improves when you serve fewer hard requests is worse than no metric.
+
+There is a fourth number worth tracking separately: **dollars per RPS of headroom**. That is the price of your insurance policy, and it should be a deliberate line item rather than an accident.
+
+## Utilization is the exchange rate, and it is convex
+
+Spreading fixed capacity across more useful work lowers cost per request — *provided* the extra utilization actually buys useful throughput. It stops being a bargain once contention, retried work, timeout work, or threshold misses eat the gain, which is why the rest of this piece is about where that reversal happens rather than about pushing utilization up.
+
+<QueueingCurve caption="M/M/1 mean response time vs utilization. A synthetic single-server model, shown for the shape of the curve only." />
+
+Read that curve narrowly. It is M/M/1 — one server, Poisson arrivals, exponential service — and it plots the **mean**. It establishes that queueing delay grows convexly in utilization and accelerates as ρ approaches 1. It does not establish a universal "knee" at some percentage, and it says nothing directly about p99 in a real multi-server service, where tails depend on the service-time distribution, burstiness, queue discipline, fan-out, and correlated dependency delays.
+
+So there is no "linear region" to exploit; the curve is nonlinear throughout. What is true is that at low utilization the local slope is small enough that removing capacity barely moves observed latency — which is precisely what makes it feel free. It is not free even then: it consumes failure headroom and raises sensitivity to burstiness, and those costs are invisible in a latency chart taken at the mean arrival rate.
+
+Where the useful boundary sits is therefore chosen *by your threshold and workload model*, not read off a textbook. That is why cost work must be expressed as a **frontier** rather than a utilization target. In the [Cost / Latency Efficiency Frontier](/labs/efficiency-frontier) lab, sweep fleet size against a threshold you pick and notice that the cheapest configuration meeting it is usually not the cheapest configuration.
+
+## Right-sizing on mean CPU is the classic error
+
+Mean CPU is an average of a quantity that is not the bottleneck, sampled over a window that hides the burst, on a resource that is not always the constraint. Teams downsize because “CPU is only 35%,” then discover that the constrained resource was a fixed worker pool, a connection pool, a lock, or memory bandwidth — and that queueing delay, not CPU, owned the p99.
+
+Right-size against:
+
+- percentile latency of the user-visible operation
+- queue time separated from service time
+- saturation signals (queue depth, in-flight, pool waits, GC, IO wait)
+- the burst shape, not the hourly mean
+- the miss path, not the warm-cache path
+
+There is a subtler trap underneath this one. With many pooled servers, the low-utilization region is flat enough to be indistinguishable from safe: removing a third of a fleet can cost a single millisecond of modeled p99 *at mean demand*, which makes the reduction look not merely acceptable but obviously correct. The problem only appears when you evaluate the peak arrival rate with amplification included. [A worked example](/case-studies/rightsizing-that-cost-more) shows a fleet where every sizing from 60 workers down to 40 is indistinguishable at the mean, and where 40 has no steady state at the daily peak.
+
+If you cannot see queue time, you cannot safely reduce capacity. Buy the instrumentation before you spend the savings.
+
+## Pooling: the largest structural saving most teams ignore
+
+Erlang’s result is unromantic and useful, within limits: for the same utilization, and when the work is genuinely interchangeable, **one large pool waits less than several small ones**. Ten services each sized for their own peak carry ten independent headroom premiums, and consolidating the queue buys either lower latency at the same cost or lower cost at the same latency.
+
+The conditions matter, because pooling is not a free lunch by default. It assumes any server can serve any request, that service times are comparable, and that demand across the pooled tenants is not perfectly correlated — if every tenant peaks together, pooling buys far less than the arithmetic suggests. Spreading traffic can also cost cache locality, raising service time enough to cancel the gain.
+
+The counter-pressure is real and should be stated: pooling couples failure domains. Bulkheads exist precisely to prevent one tenant from consuming shared capacity. The engineering judgment is where to pool and where to isolate, and that judgment is a reliability decision with a price tag — not a cost decision with a reliability footnote.
+
+## Autoscaling does not remove the headroom premium
+
+Elasticity moves the premium; it does not delete it. Between the moment demand steps and the moment new capacity serves traffic, you have: metric delay, evaluation period, provisioning time, boot, warm-up, cache fill, and connection establishment. During that window your effective utilization is whatever demand decided it should be.
+
+So the real questions are:
+
+- What is the total provisioning latency, measured, not documented?
+- What demand slope can it absorb?
+- What is the standing headroom required to survive the slope you cannot absorb?
+- Does scaling on a lagging indicator (CPU) chase a leading problem (queue growth)?
+
+Scaling on queue depth or in-flight concurrency is usually a better cost lever than scaling on CPU, because it reacts to the thing that produces latency.
+
+## Where the bill is actually hiding
+
+In practice, the largest recoverable costs are rarely instance sizes:
+
+- **Retries and timeouts.** A retry policy without a budget is a demand multiplier. During a partial failure it can double or triple offered load precisely when capacity is scarce.
+- **Cache miss ratio.** Cache is a cost instrument as much as a latency instrument. A 5-point hit-ratio regression can move backing-store capacity more than a fleet resize.
+- **Data movement.** Egress, cross-zone chatter, and fan-out amplification are often larger than compute for read-heavy services.
+- **Storage class and retention.** Telemetry itself becomes a top-line cost; high-cardinality metrics are the usual culprit.
+- **Work that should not exist.** Redundant serialization, N+1 calls, over-fetching, and payloads nobody reads. Deleting work is the only optimization that improves cost *and* latency *and* reliability simultaneously.
+- **Idle non-production.** Boring, real, and finite.
+
+Notice the ordering: **reduce work per request**, then **improve the frontier**, then **negotiate the price of a unit**. Doing them in reverse order buys a discount on waste.
+
+## Discounts are not efficiency
+
+Commitments, reservations, spot capacity, and negotiated rates change the price of a unit of capacity. They do not change how much work that unit performs. Both matter, but conflating them corrupts the feedback loop: a team can report savings while unit efficiency degrades, and nobody notices until the commitment renews at a higher volume.
+
+Report them separately:
+
+- **Rate effects** — price per server-hour
+- **Efficiency effects** — server-hours per million SLO-compliant requests
+
+Spot and preemptible capacity deserve a specific caution: they are a reliability input priced as a cost input. Interruption is a load pattern. If your workload cannot absorb sudden capacity loss without violating an SLO, the discount is being paid for out of the error budget.
+
+## Make unit cost an observable
+
+Cost regressions should be detected the way latency regressions are: continuously, per deploy, against a baseline.
+
+- Emit cost per million requests per service, derived from capacity and request counts
+- Alert on unit-cost regression, not just on total spend
+- Attribute to the service and route, not just the account
+- Track it beside p99 on the same dashboard, because they trade against each other
+- Include retry-inflated attempts in the numerator and only SLO-compliant successes in the denominator
+
+Once unit cost is a first-class signal, cost optimization stops being an annual campaign and becomes an ordinary performance regression workflow — which is exactly where it belongs.
+
+## What to do
+
+1. Define the SLO before touching capacity. Cost work without it is untyped.
+2. Measure queue time separately from service time.
+3. Plot the frontier for your real demand instead of picking a utilization target from folklore.
+4. Delete work first; it is the only free lunch.
+5. Price your headroom explicitly as reliability insurance, and defend it as such.
+6. Separate rate savings from efficiency savings in every report.
+7. Validate every capacity reduction with an arrival-rate load test that includes retries and a slow dependency.
+
+The goal is not a smaller invoice. It is a system whose cost per unit of promised value is known, measured, and deliberately chosen.

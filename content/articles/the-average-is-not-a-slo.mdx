@@ -1,0 +1,45 @@
+---
+title: "The Average Is Not a SLO"
+description: "Tail latency, mixture distributions, fan-out amplification, and why mean latency can improve while users wait longer."
+date: "2026-07-28"
+thesis: "User-visible latency is a tail statistic of a graph of queues. Managing the mean optimizes a quantity nobody feels."
+provenance: research
+tags:
+  - latency
+  - percentiles
+  - distributed-systems
+  - little-s-law
+---
+
+<Callout tone="claim" title="Thesis">
+A system can get “faster” on average while getting worse for the users you actually lose. That happens whenever the mean is dominated by a cheap majority path and the product is dominated by a rare expensive path — or by many moderately slow hops in a fan-out.
+</Callout>
+
+## Mixtures, not Gaussians
+
+Application latency is almost never a single Gaussian. It is a mixture: cache hit, cache miss, lock wait, GC pause, slow dependency, retry. The mean is a weighted blend. The p99 is often *owned* by one component of the mixture.
+
+If you only chart the mean, you can “improve” it by making the hit path 1 ms faster while the miss path doubled. Product metrics will not thank you.
+
+<LatencyHistogram />
+
+## Fan-out is a tail machine
+
+If a request fans out to `k` independent backends and waits for all of them, the parent latency is the max of `k` samples. Even healthy children produce a fat parent tail. Hedged requests, early termination, and bounded parallelism are responses to that math, not style choices.
+
+## Little’s Law still does not save the mean
+
+`L = λW` relates averages in a stable system. It is indispensable for capacity bounding and for catching measurement lies (in-flight count vs claimed latency). It is not an SLO. Users do not experience `W`. They experience a draw from the latency distribution, then they retry, which changes λ.
+
+<QueueingCurve caption="As utilization rises, waiting time is not a gentle slope. Synthetic M/M/1 mean only." />
+
+## Practical reporting
+
+Publish:
+
+- histogram or heatmap, not a single line
+- p50 / p95 / p99 / p99.9 for the *user-visible* operation
+- a breakdown of the tail exemplars (trace links)
+- saturation of the resource that owns the tail
+
+Then decide whether the SLO is even the right operation. Internal fan-out percentiles can look catastrophic while the user-facing gate is fine — or the reverse.

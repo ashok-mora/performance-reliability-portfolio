@@ -1,0 +1,39 @@
+---
+title: "The Load Test Passed Because the Workload Model Lied"
+description: "Closed-loop virtual users, zero think time, and a single URL produced a green report for an open, mixed, retrying production system."
+date: "2026-04-02"
+thesis: "Passing is easy when the test cannot apply the demand you think it applies."
+provenance: reconstructed
+disclaimer: "Anonymized engineering walkthrough. Synthetic protocol, not an audit of a named organization."
+tags:
+  - load-testing
+  - coordinated-omission
+  - workload-modeling
+---
+
+<Callout tone="warn" title="Walkthrough, not a war story">
+This is a reconstructed anti-pattern, the kind that shows up whenever tools are confused with experiments.
+</Callout>
+
+## Setup that looked professional
+
+- 2,000 virtual users
+- one GET endpoint
+- ramp to “peak”
+- mean latency under 100 ms
+- error rate under 0.1%
+- tool: irrelevant
+
+## What the setup actually held constant
+
+Concurrency, not arrival rate. When the endpoint slowed, VUs blocked. Offered load dropped. The mean stayed in bounds because slow intervals contributed fewer samples (coordinated omission) and because the mix contained none of the write path, none of the fan-out, and none of the auth token refresh.
+
+## A more honest experiment
+
+- Open-loop arrival schedule for the externally visible operations
+- Mix matching trace-derived weights
+- Independent start times so waits are recorded
+- A slow-dependency variant
+- Abort criteria on p99 and on in-flight growth, not on mean
+
+Green tests are not a moral failing. They are a type error: **the hypothesis was never operationalized**.

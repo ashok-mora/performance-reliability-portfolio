@@ -1,0 +1,43 @@
+---
+title: "Capacity That Vanished on a Cache Miss Storm"
+description: "How a working-set assumption survived every load test until cardinality and a deploy aligned. Synthetic walkthrough of miss-path saturation."
+date: "2026-05-19"
+thesis: "The lab tested the hit path. Production spent the incident on the miss path. Those are different machines."
+provenance: reconstructed
+disclaimer: "Anonymized engineering walkthrough with synthetic telemetry. Not a claim about a specific employer or customer."
+tags:
+  - caching
+  - capacity
+  - workload-modeling
+  - cloud
+---
+
+<Callout tone="warn" title="Walkthrough, not a war story">
+Figures are illustrative. The point is the modeling error, not a trophy metric.
+</Callout>
+
+## The blessed lab
+
+An arrival-rate test at 2× expected peak held p95 at 35 ms. CPU was 55%. Caches were pre-seeded from yesterday’s keys. The report said “headroom exists.”
+
+## The production shape
+
+After a configuration push, a key namespace changed. Hit ratio fell. The miss path did three things the hit path did not: a remote read, a serialization tax, and a write-back. Offered load to the backing store became the real λ. The edge service was fine. The store’s queue was not.
+
+## Workload model gap
+
+| Dimension | Lab | Incident-like production |
+| --- | --- | --- |
+| Key cardinality | 10k hot keys | 8M+ with a new prefix |
+| Popularity | tight Zipf | flattened by the namespace change |
+| Write-back | off (read-only test) | on |
+| Warm-up | 20 minutes seeded | cold namespace |
+
+## Engineering response pattern
+
+- Include an explicit *cold namespace* and *low hit ratio* experiment in the suite
+- Budget the backing store as a first-class service in the capacity model
+- Gate deploys that change cache identity with a miss-ratio SLO burn alert
+- Do not treat cache as infinite ρ relief
+
+This is Performance Engineering Lifecycle work: demand changed, the workload model did not, measurement still reported the old machine.

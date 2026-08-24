@@ -1,0 +1,18 @@
+---
+description: Performance and reliability engineering domain rules
+globs: "{content,src}/**/*.{md,mdx,ts,tsx}"
+alwaysApply: false
+---
+
+# Performance engineering
+
+- Articles should target experienced engineers.
+- Discuss latency percentiles, throughput, concurrency, capacity, saturation, workload modeling, bottlenecks, and validation where appropriate.
+- Prefer measurements and engineering reasoning over generic recommendations.
+- Explicitly distinguish correlation from causation.
+- Treat averages as conservation checks, not user experience.
+- Cost claims must be tied to an SLO. Use cost per SLO-compliant request, never bare monthly spend, and separate discount/rate effects from efficiency effects.
+- Do not state cloud prices as fact; treat price as a parameter or cite a published rate with its date.
+- When capacity is reduced, discuss the queueing knee, burst arrival rates, retry amplification, and autoscaling reaction time.
+- Call out open vs closed workloads and coordinated omission when load generation is discussed.
+- AI-assisted analysis must separate generated hypotheses from deterministic validation.
