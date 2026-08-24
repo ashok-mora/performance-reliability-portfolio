@@ -1,6 +1,127 @@
 {
-  "available": false,
-  "note": "Run `npm run images:profile` after placing the source photograph at assets/source/IMG_6791.JPG. Until then the site renders a monogram placeholder.",
-  "portrait": null,
-  "square": null
+  "available": true,
+  "source": "IMG_6791.JPG",
+  "generatedAt": "2026-08-24T07:32:59.785Z",
+  "note": "Geometric crops of the source photograph. No retouching or generative edits.",
+  "crop": {
+    "centerX": 0.52,
+    "headTop": 0.03,
+    "headroom": 0.05,
+    "portraitCoverage": 0.6,
+    "squareCoverage": 0.42,
+    "webpQuality": 82,
+    "avifQuality": 60
+  },
+  "portrait": {
+    "src": "/images/profile/ashok-mora-portrait-1200.webp",
+    "width": 1200,
+    "height": 1500,
+    "blurDataURL": "data:image/webp;base64,UklGRp4AAABXRUJQVlA4IJIAAAAQBACdASoQABQAPu1iqU2ppaOiMAgBMB2JZQAAWo+3PvIbWjMJ3T3ygAD946/ZmQM4M5wqxXccDbvWu2L4H14D7VJYW/SrlySewDbOZfdnVul8EBkqwp09tsNmV+5Rg7CRxlmy5bl1NNwhmdAQBVaw5/8QepMs47J1lfCngLcxaE5F0D0sCht8yhfpKwT1gx0AAA==",
+    "crop": {
+      "left": 133,
+      "top": 0,
+      "width": 599,
+      "height": 749
+    },
+    "variants": [
+      {
+        "src": "/images/profile/ashok-mora-portrait-1200.webp",
+        "width": 1200,
+        "height": 1500,
+        "format": "webp",
+        "bytes": 60802
+      },
+      {
+        "src": "/images/profile/ashok-mora-portrait-1200.avif",
+        "width": 1200,
+        "height": 1500,
+        "format": "avif",
+        "bytes": 46517
+      },
+      {
+        "src": "/images/profile/ashok-mora-portrait-800.webp",
+        "width": 800,
+        "height": 1000,
+        "format": "webp",
+        "bytes": 37558
+      },
+      {
+        "src": "/images/profile/ashok-mora-portrait-800.avif",
+        "width": 800,
+        "height": 1000,
+        "format": "avif",
+        "bytes": 30607
+      },
+      {
+        "src": "/images/profile/ashok-mora-portrait-400.webp",
+        "width": 400,
+        "height": 500,
+        "format": "webp",
+        "bytes": 16330
+      },
+      {
+        "src": "/images/profile/ashok-mora-portrait-400.avif",
+        "width": 400,
+        "height": 500,
+        "format": "avif",
+        "bytes": 12645
+      }
+    ]
+  },
+  "square": {
+    "src": "/images/profile/ashok-mora-square-1000.webp",
+    "width": 1000,
+    "height": 1000,
+    "blurDataURL": "data:image/webp;base64,UklGRooAAABXRUJQVlA4IH4AAABQAgCdASoQABAAA4BaJYwCdAYuva/FRH03gkAA/pG/PfGA2FJLbtR6d1F081iMvIdn8zPgqojB4CDRpXht1FMadh+U7Q6e6amXsmzJ40sx3bsubQW9TMzH+/qpOK/YiNOHujTBy8agTi9RbddlRiplB97chP7FTlAE23qdAAA=",
+    "crop": {
+      "left": 171,
+      "top": 11,
+      "width": 524,
+      "height": 524
+    },
+    "variants": [
+      {
+        "src": "/images/profile/ashok-mora-square-1000.webp",
+        "width": 1000,
+        "height": 1000,
+        "format": "webp",
+        "bytes": 36076
+      },
+      {
+        "src": "/images/profile/ashok-mora-square-1000.avif",
+        "width": 1000,
+        "height": 1000,
+        "format": "avif",
+        "bytes": 28366
+      },
+      {
+        "src": "/images/profile/ashok-mora-square-500.webp",
+        "width": 500,
+        "height": 500,
+        "format": "webp",
+        "bytes": 15866
+      },
+      {
+        "src": "/images/profile/ashok-mora-square-500.avif",
+        "width": 500,
+        "height": 500,
+        "format": "avif",
+        "bytes": 12615
+      },
+      {
+        "src": "/images/profile/ashok-mora-square-250.webp",
+        "width": 250,
+        "height": 250,
+        "format": "webp",
+        "bytes": 7272
+      },
+      {
+        "src": "/images/profile/ashok-mora-square-250.avif",
+        "width": 250,
+        "height": 250,
+        "format": "avif",
+        "bytes": 5660
+      }
+    ]
+  }
 }
