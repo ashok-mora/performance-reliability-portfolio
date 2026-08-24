@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { site } from "@/lib/site";
 import { ProfileAvatar } from "@/components/profile-photo";
+import { ProfileLinks } from "@/components/profile-links";
 
 export function AuthorBox() {
   return (
@@ -15,6 +16,7 @@ export function AuthorBox() {
         <p className="text-sm text-muted-foreground">
           {site.role} · {site.title}
         </p>
+        <ProfileLinks variant="author" className="mt-2" />
       </div>
     </aside>
   );

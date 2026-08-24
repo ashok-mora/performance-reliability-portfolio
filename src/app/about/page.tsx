@@ -4,6 +4,7 @@ import { site } from "@/lib/site";
 import { aboutBio, operatingModel, pillars, staffScope } from "@/lib/positioning";
 import { buttonVariants } from "@/components/ui/button";
 import { ProfilePortrait } from "@/components/profile-photo";
+import { ProfileLinks } from "@/components/profile-links";
 
 export const metadata: Metadata = {
   title: "About",
@@ -23,13 +24,7 @@ export default function AboutPage() {
           </p>
           <p className="mt-2 text-sm text-muted-foreground">{site.title}</p>
           <p className="mt-4 leading-7 text-muted-foreground">{aboutBio.short}</p>
-          {site.github ? (
-            <p className="mt-4">
-              <a className="underline decoration-primary/50" href={site.github}>
-                GitHub
-              </a>
-            </p>
-          ) : null}
+          <ProfileLinks variant="long" className="mt-4" />
         </div>
       </div>
       <h2 className="mt-12 text-xl font-semibold">Staff-level operating model</h2>

@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
 import { nav, site } from "@/lib/site";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { ProfileLinks } from "@/components/profile-links";
 import {
   Sheet,
   SheetContent,
@@ -33,13 +34,12 @@ export function SiteHeader() {
             const cta = "cta" in item && item.cta;
             if (cta) {
               return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={cn(buttonVariants({ size: "sm" }), "ml-1")}
-                >
-                  {item.label}
-                </Link>
+                <span key={item.href} className="ml-1 flex items-center gap-3">
+                  <ProfileLinks variant="compact" className="text-muted-foreground" />
+                  <Link href={item.href} className={buttonVariants({ size: "sm" })}>
+                    {item.label}
+                  </Link>
+                </span>
               );
             }
             return (
@@ -78,6 +78,12 @@ export function SiteHeader() {
                   </Link>
                 ))}
               </nav>
+              <div className="mt-6 px-5">
+                <p className="font-mono text-[11px] tracking-widest text-muted-foreground uppercase">
+                  Elsewhere
+                </p>
+                <ProfileLinks variant="long" className="mt-3" />
+              </div>
             </SheetContent>
           </Sheet>
         </div>

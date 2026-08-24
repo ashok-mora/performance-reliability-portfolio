@@ -7,7 +7,7 @@ import { Callout } from "@/components/callout";
 import { AuthorBox } from "@/components/author-box";
 import { CopyLink } from "@/components/copy-link";
 import { EvidenceBadge } from "@/components/evidence-badge";
-import { site } from "@/lib/site";
+import { personSameAs, site } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -65,6 +65,7 @@ export function makeContentPages(kind: ContentKind, pathPrefix: string) {
         name: site.name,
         url: `${site.url}/about`,
         jobTitle: site.role,
+        sameAs: personSameAs.length > 0 ? personSameAs : undefined,
       },
       publisher: { "@type": "Person", name: site.name, url: site.url },
       isAccessibleForFree: true,

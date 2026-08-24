@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { test } from "node:test";
-import { pelStages, publicRoutes, site } from "./site.ts";
+import { externalProfiles, personSameAs, pelStages, publicRoutes, site } from "./site.ts";
 import { defaultEvidenceForKind, evidenceTypes } from "./evidence.ts";
 import { listContent } from "./content.ts";
 import { talks } from "./speaking.ts";
@@ -34,6 +36,41 @@ test("canonical person identity", () => {
   assert.equal(site.role, "Staff Performance Engineer");
   assert.equal(role, "Staff Performance Engineer");
   assert.equal(site.github, "https://github.com/ashok-mora");
+  assert.equal(site.linkedin, "https://www.linkedin.com/in/ashok-mora-601117219");
+});
+
+test("LinkedIn is a sibling of Code and listed first", () => {
+  assert.equal(externalProfiles[0]?.id, "linkedin");
+  assert.equal(externalProfiles[1]?.id, "code");
+  assert.equal(externalProfiles[1]?.label, "Code");
+  assert.ok(externalProfiles.every((profile) => /^https:\/\//.test(profile.href)));
+  assert.ok(externalProfiles.every((profile) => profile.label.length > 0));
+});
+
+test("Person sameAs includes LinkedIn and does not ship empty social URLs", () => {
+  assert.equal(personSameAs[0], site.linkedin);
+  assert.ok(personSameAs.includes(site.github));
+  assert.ok(personSameAs.every((url) => url.length > 0 && !/#$|TODO|placeholder/i.test(url)));
+});
+
+test("About, Contact, and Footer render LinkedIn from shared config", () => {
+  const files = [
+    "src/app/about/page.tsx",
+    "src/app/contact/page.tsx",
+    "src/components/site-shell.tsx",
+    "src/components/site-header.tsx",
+    "src/components/author-box.tsx",
+    "src/components/profile-links.tsx",
+    "src/app/layout.tsx",
+  ];
+  for (const file of files) {
+    const source = readFileSync(join(process.cwd(), file), "utf8");
+    assert.match(source, /ProfileLinks|FooterConnect|personSameAs|externalProfiles/, file);
+  }
+  const links = readFileSync(join(process.cwd(), "src/components/profile-links.tsx"), "utf8");
+  assert.match(links, /noopener noreferrer/);
+  assert.equal(externalProfiles[0]?.longLabel, "Connect on LinkedIn");
+  assert.equal(externalProfiles[1]?.longLabel, "View public code");
 });
 
 test("evidence taxonomy is closed", () => {

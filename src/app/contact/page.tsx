@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ContactForm } from "@/components/contact-form";
 import { CopyText } from "@/components/copy-link";
+import { ProfileLinks } from "@/components/profile-links";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -24,13 +25,10 @@ export default function ContactPage() {
         </a>
         <CopyText value={site.email} label="Copy email" />
       </div>
-      {site.github ? (
-        <p className="mt-3 text-sm">
-          <a className="underline decoration-primary/50" href={site.github}>
-            GitHub
-          </a>
-        </p>
-      ) : null}
+      <p className="mt-4 text-sm text-muted-foreground">
+        LinkedIn is an alternative to email for professional contact.
+      </p>
+      <ProfileLinks variant="long" className="mt-2" />
       <p className="mt-3 text-xs text-muted-foreground">
         Phone numbers and physical addresses are not published.
       </p>

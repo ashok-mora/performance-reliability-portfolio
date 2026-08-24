@@ -22,6 +22,9 @@ function resolveSiteUrl() {
   return "http://127.0.0.1:43217";
 }
 
+const linkedinUrl = "https://www.linkedin.com/in/ashok-mora-601117219";
+const githubUrl = "https://github.com/ashok-mora";
+
 export const site = {
   name: "Ashok Mora",
   role,
@@ -32,9 +35,41 @@ export const site = {
     "Staff Performance Engineer. Technical writing, synthetic walkthroughs, and interactive models for designing, measuring, scaling, and improving complex distributed systems.",
   url: resolveSiteUrl(),
   email: "mora.ashokpratap@gmail.com",
-  github: "https://github.com/ashok-mora",
+  linkedin: linkedinUrl,
+  github: githubUrl,
   location: "Available for speaking, collaboration, and technical writing",
 } as const;
+
+export type ExternalProfile = {
+  id: "linkedin" | "code";
+  href: string;
+  label: string;
+  longLabel: string;
+};
+
+/**
+ * Sibling professional destinations. LinkedIn is listed first. The code
+ * profile is labeled "Code" rather than GitHub because the public account is
+ * a destination, not a body of work.
+ */
+export const externalProfiles: ExternalProfile[] = (
+  [
+    {
+      id: "linkedin",
+      href: linkedinUrl,
+      label: "LinkedIn",
+      longLabel: "Connect on LinkedIn",
+    },
+    {
+      id: "code",
+      href: githubUrl,
+      label: "Code",
+      longLabel: "View public code",
+    },
+  ] satisfies ExternalProfile[]
+).filter((profile) => /^https:\/\//.test(profile.href));
+
+export const personSameAs = externalProfiles.map((profile) => profile.href);
 
 export const publicRoutes = [
   "",

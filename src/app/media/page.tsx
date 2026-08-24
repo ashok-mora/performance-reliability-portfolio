@@ -4,6 +4,7 @@ import { site } from "@/lib/site";
 import { aboutBio } from "@/lib/positioning";
 import { talks } from "@/lib/speaking";
 import { ProfilePortrait } from "@/components/profile-photo";
+import { ProfileLinks } from "@/components/profile-links";
 import { buttonVariants } from "@/components/ui/button";
 
 export const metadata: Metadata = {
@@ -44,6 +45,7 @@ export default function MediaPage() {
           {site.email}
         </a>
       </p>
+      <ProfileLinks variant="long" className="mt-4" />
       <p className="mt-6">
         <Link href="/disclosures" className={buttonVariants({ variant: "outline" })}>
           Employer / disclosure statement

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { SiteShell } from "@/components/site-shell";
-import { site } from "@/lib/site";
+import { personSameAs, site } from "@/lib/site";
 import { profilePhoto } from "@/lib/profile";
 import "./globals.css";
 
@@ -68,7 +68,7 @@ export default function RootLayout({
       jobTitle: site.role,
       email: site.email,
       url: `${site.url}/about`,
-      ...(site.github ? { sameAs: [site.github] } : {}),
+      sameAs: personSameAs.length > 0 ? personSameAs : undefined,
       ...(profilePhoto.square
         ? { image: `${site.url}${profilePhoto.square.src}` }
         : {}),
