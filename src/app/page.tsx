@@ -14,6 +14,8 @@ import {
 import { site } from "@/lib/site";
 import { talks } from "@/lib/speaking";
 import { cn } from "@/lib/utils";
+import { ProfilePortrait } from "@/components/profile-photo";
+import { profilePhoto } from "@/lib/profile";
 
 export default function HomePage() {
   const articles = listContent("articles");
@@ -24,31 +26,46 @@ export default function HomePage() {
   return (
     <div>
       <section className="border-b border-border">
-        <div className="mx-auto max-w-6xl px-4 py-16 sm:py-24">
-          <p className="font-mono text-xs tracking-[0.2em] text-primary uppercase">
-            {hero.eyebrow}
-          </p>
-          <h1 className="mt-4 max-w-3xl text-4xl font-semibold tracking-tight sm:text-5xl">
-            {hero.name}
-          </h1>
-          <p className="mt-4 max-w-3xl text-2xl font-medium tracking-tight text-foreground sm:text-3xl">
-            {hero.heading}
-          </p>
-          <p className="mt-6 max-w-2xl text-base leading-7 text-muted-foreground">
-            {hero.supporting}
-          </p>
-          <p className="mt-4 font-mono text-sm text-muted-foreground">{hero.capabilities}</p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/work" className={buttonVariants()}>
-              View selected work
-            </Link>
-            <Link href="/walkthroughs" className={buttonVariants({ variant: "outline" })}>
-              Read engineering walkthroughs
-            </Link>
-            <Link href="/speaking" className={buttonVariants({ variant: "ghost" })}>
-              Speaking and media
-            </Link>
+        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:py-24 lg:grid-cols-[minmax(0,1fr)_minmax(16rem,22rem)]">
+          <div>
+            <p className="font-mono text-xs tracking-[0.2em] text-primary uppercase">
+              {hero.eyebrow}
+            </p>
+            <h1 className="mt-4 max-w-3xl text-4xl font-semibold tracking-tight sm:text-5xl">
+              {hero.name}
+            </h1>
+            <p className="mt-4 max-w-3xl text-2xl font-medium tracking-tight text-foreground sm:text-3xl">
+              {hero.heading}
+            </p>
+            <p className="mt-6 max-w-2xl text-base leading-7 text-muted-foreground">
+              {hero.supporting}
+            </p>
+            <p className="mt-4 font-mono text-sm text-muted-foreground">{hero.capabilities}</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href="/work" className={buttonVariants()}>
+                View selected work
+              </Link>
+              <Link href="/walkthroughs" className={buttonVariants({ variant: "outline" })}>
+                Read engineering walkthroughs
+              </Link>
+              <Link href="/speaking" className={buttonVariants({ variant: "ghost" })}>
+                Speaking and media
+              </Link>
+            </div>
           </div>
+          {profilePhoto.available ? (
+            <Link
+              href="/about"
+              className="mx-auto w-full max-w-sm lg:mx-0"
+              aria-label={`About ${site.name}`}
+            >
+              <ProfilePortrait
+                priority
+                squareOnMobile={false}
+                sizes="(max-width: 1024px) 20rem, 22rem"
+              />
+            </Link>
+          ) : null}
         </div>
       </section>
 
