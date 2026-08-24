@@ -3,9 +3,10 @@
 .env
 .env.*
 
-# Build output and dependencies are produced on the build machine.
+# Dependencies are produced on the build machine. Do not ignore `.next`:
+# a prior production deploy compiled Next.js then dropped the App Router
+# output, so only files from public/ were served.
 node_modules
-.next
 out
 
 # Local-only material.
