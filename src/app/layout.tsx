@@ -18,13 +18,13 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: `${site.name} · ${site.role}`,
+    default: `${site.name} | ${site.role} | IEEE Senior Member`,
     template: `%s · ${site.name}`,
   },
   description: site.description,
   authors: [{ name: site.name, url: `${site.url}/about` }],
   openGraph: {
-    title: `${site.name} · ${site.title}`,
+    title: `${site.name} | ${site.role} | IEEE Senior Member`,
     description: site.description,
     type: "website",
     locale: "en_US",
@@ -43,7 +43,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: `${site.name} · ${site.title}`,
+    title: `${site.name} | ${site.role} | IEEE Senior Member`,
     description: site.description,
   },
   alternates: {
@@ -69,16 +69,23 @@ export default function RootLayout({
       email: site.email,
       url: `${site.url}/about`,
       sameAs: personSameAs.length > 0 ? personSameAs : undefined,
+      memberOf: {
+        "@type": "Organization",
+        name: "IEEE",
+        url: "https://www.ieee.org",
+      },
       ...(profilePhoto.square
         ? { image: `${site.url}${profilePhoto.square.src}` }
         : {}),
       knowsAbout: [
+        "AIOps",
         "Performance Engineering",
         "Reliability Engineering",
+        "Site Reliability Engineering",
         "Distributed Systems",
         "Observability",
-        "Cloud Performance",
-        "AI-assisted Engineering",
+        "Cloud Architecture",
+        "Agentic AI",
       ],
     },
   };

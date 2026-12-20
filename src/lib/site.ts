@@ -1,4 +1,4 @@
-import { role, specialization } from "./positioning.ts";
+import { memberships, role, roleShort, specialization } from "./positioning.ts";
 
 /**
  * Absolute origin used for canonical URLs, Open Graph tags, JSON-LD,
@@ -28,11 +28,14 @@ const githubUrl = "https://github.com/ashok-mora";
 export const site = {
   name: "Ashok Mora",
   role,
+  roleShort,
   title: specialization,
   tagline:
-    "Distributed Systems • Observability • Cloud • AI-assisted Engineering",
+    "Distributed Systems • SRE & Reliability • Performance Engineering • Observability • Cloud • Agentic AI",
   description:
-    "Staff Performance Engineer. Technical writing, synthetic walkthroughs, and interactive models for designing, measuring, scaling, and improving complex distributed systems.",
+    "Ashok Mora is a Staff AIOps Engineer specializing in performance engineering, reliability, distributed systems, observability, cloud platforms, and agentic AI-assisted engineering. IEEE Senior Member, technical judge, reviewer, and speaker.",
+  memberships,
+  footerShort: "Ashok Mora · AIOps • Performance • Reliability",
   url: resolveSiteUrl(),
   email: "mora.ashokpratap@gmail.com",
   linkedin: linkedinUrl,
@@ -83,17 +86,18 @@ export const publicRoutes = [
   "/contact",
   "/disclosures",
   "/ai-assisted",
+  "/recognition",
   "/frameworks",
   "/expertise",
   "/notes",
 ] as const;
 
 export const nav = [
-  { href: "/work", label: "Work" },
-  { href: "/frameworks", label: "Frameworks" },
-  { href: "/writing", label: "Writing" },
-  { href: "/labs", label: "Labs" },
-  { href: "/speaking", label: "Speaking" },
+  { href: "/", label: "Home" },
+  { href: "/frameworks/performance-engineering-lifecycle", label: "Framework" },
+  { href: "/ai-assisted", label: "AIOps" },
+  { href: "/writing", label: "Articles" },
+  { href: "/recognition", label: "Recognition" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact", cta: true },
 ] as const;

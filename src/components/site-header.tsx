@@ -24,13 +24,15 @@ export function SiteHeader() {
         <Link href="/" className="min-w-0">
           <p className="truncate font-semibold tracking-tight">{site.name}</p>
           <p className="truncate font-mono text-[11px] text-muted-foreground">
-            {site.role}
+            {site.roleShort}
           </p>
         </Link>
         <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
           {nav.map((item) => {
             const active =
-              pathname === item.href || pathname.startsWith(`${item.href}/`);
+              item.href === "/"
+                ? pathname === "/"
+                : pathname === item.href || pathname.startsWith(`${item.href}/`);
             const cta = "cta" in item && item.cta;
             if (cta) {
               return (

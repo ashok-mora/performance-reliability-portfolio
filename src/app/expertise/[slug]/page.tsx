@@ -98,7 +98,7 @@ export default async function ExpertisePage({ params }: Props) {
           </Link>
           . Topic map:{" "}
           <Link href="/ai-assisted" className="underline decoration-primary/50">
-            AI-Assisted Performance & Reliability Engineering
+            Agentic AIOps for Performance & Reliability Engineering
           </Link>
           . AI proposes; traces and experiments dispose.
         </p>

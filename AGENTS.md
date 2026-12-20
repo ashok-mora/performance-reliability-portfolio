@@ -15,12 +15,13 @@ Build and maintain a technically credible professional platform for **Ashok Mora
 Positioning:
 
 > Ashok Mora  
-> Performance & Reliability Engineering  
-> Distributed Systems • Observability • Cloud • AI-assisted Engineering
+> Staff AIOps Engineer, Performance & Reliability  
+> IEEE Senior Member  
+> Distributed Systems • SRE & Reliability • Performance Engineering • Observability • Cloud • Agentic AI
 
 The site must make an engineering leader, recruiter, conference organizer, or senior engineer quickly understand: this person knows how to design, measure, scale, troubleshoot, and improve complex distributed systems.
 
-This is not a résumé site. Do not add Awards, Judging, or Recognition as top-level navigation unless that body of work later exists and is substantial.
+This is not a résumé site. Recognition is supporting evidence of engineering credibility — peer evaluation, reviewing, speaking, and professional community — not an awards wall, immigration packet, or substitute for technical work.
 
 # Non-negotiable rules
 
@@ -49,7 +50,7 @@ Signature framework: **Performance Engineering Lifecycle** (Demand → Workload 
 
 Cost and efficiency are treated as a **constraint inside Capacity Modeling and Optimization**, not as a separate FinOps topic. The working unit is cost per successful request meeting the SLI threshold. Never quote a cloud provider's prices as fact: prices are user inputs or explicitly cited list rates. Always separate rate effects (price per unit of capacity) from efficiency effects (capacity per unit of useful work).
 
-Flagship topic: **AI-Assisted Performance & Reliability Engineering** — hypotheses from models, validation from traces and experiments.
+Flagship topic: **Agentic AIOps for Performance & Reliability Engineering** — hypotheses from models, validation from traces and experiments. Production actions stay human-governed.
 
 # Technical Authority workflow
 

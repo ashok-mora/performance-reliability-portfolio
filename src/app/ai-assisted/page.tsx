@@ -3,10 +3,30 @@ import { EvidenceBadge } from "@/components/evidence-badge";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 export const metadata: Metadata = {
-  title: "AI-Assisted Performance & Reliability Engineering",
+  title: "Agentic AIOps for Performance & Reliability Engineering",
   description:
-    "AI proposes; measurements, traces, and experiments validate. In-practice, prototype, proposed, and research-topic work are labeled separately.",
+    "AIOps becomes useful when it operates on engineering evidence rather than replacing engineering judgment. Models propose; measurements, traces, and experiments validate.",
 };
+
+const lifecycle = [
+  "Observe",
+  "Correlate",
+  "Hypothesize",
+  "Plan",
+  "Validate",
+  "Human Approval",
+  "Act",
+  "Verify",
+] as const;
+
+const lifecycleNotes = [
+  "Observability agents collect and correlate evidence.",
+  "Performance and reliability agents generate bounded hypotheses.",
+  "Context from architecture, telemetry, tests, and operational standards is made available to the workflow.",
+  "Deterministic tools validate hypotheses where possible.",
+  "Changes, pull requests, deployments, or remediation actions remain human-gated.",
+  "Post-change telemetry verifies whether the proposed action actually improved the system.",
+] as const;
 
 const groups = [
   {
@@ -76,12 +96,41 @@ export default function AiAssistedPage() {
         Flagship topic
       </p>
       <h1 className="mt-3 text-3xl font-semibold tracking-tight">
-        AI-Assisted Performance & Reliability Engineering
+        Agentic AIOps for Performance & Reliability Engineering
       </h1>
       <p className="mt-6 leading-7 text-muted-foreground">
+        AIOps becomes useful when it operates on engineering evidence rather
+        than replacing engineering judgment. The model I use separates
+        hypothesis generation from deterministic validation and keeps
+        consequential production actions human-governed.
+      </p>
+      <p className="mt-4 leading-7 text-muted-foreground">
         Thesis: AI proposes; measurements, traces, and experiments validate.
+        AI does not invent SLOs, production numbers, or deployment decisions.
         Proposed autonomy is not listed as delivered practice.
       </p>
+      <ol
+        className="mt-10 flex flex-wrap items-center gap-x-2 gap-y-3"
+        aria-label="Agentic AIOps lifecycle"
+      >
+        {lifecycle.map((step, index) => (
+          <li key={step} className="flex items-center gap-2">
+            <span className="rounded-md border border-border bg-card px-2.5 py-1.5 font-mono text-xs tracking-tight">
+              {step}
+            </span>
+            {index < lifecycle.length - 1 ? (
+              <span aria-hidden="true" className="text-muted-foreground">
+                →
+              </span>
+            ) : null}
+          </li>
+        ))}
+      </ol>
+      <ul className="mt-6 list-disc space-y-2 pl-5 text-sm leading-6 text-muted-foreground">
+        {lifecycleNotes.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
       <div className="mt-10 grid gap-4">
         {groups.map((group) => (
           <Card key={group.status}>

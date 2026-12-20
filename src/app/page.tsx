@@ -12,10 +12,11 @@ import {
   supportingCapabilities,
 } from "@/lib/positioning";
 import { site } from "@/lib/site";
-import { talks } from "@/lib/speaking";
 import { cn } from "@/lib/utils";
 import { ProfilePortrait } from "@/components/profile-photo";
 import { profilePhoto } from "@/lib/profile";
+import { CredentialStrip, RecognitionSection } from "@/components/recognition";
+import { talks } from "@/lib/speaking";
 
 export default function HomePage() {
   const articles = listContent("articles");
@@ -28,19 +29,16 @@ export default function HomePage() {
       <section className="border-b border-border">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:py-24 lg:grid-cols-[minmax(0,1fr)_minmax(16rem,22rem)]">
           <div>
-            <p className="font-mono text-xs tracking-[0.2em] text-primary uppercase">
-              {hero.eyebrow}
-            </p>
-            <h1 className="mt-4 max-w-3xl text-4xl font-semibold tracking-tight sm:text-5xl">
+            <h1 className="max-w-3xl text-4xl font-semibold tracking-tight sm:text-5xl">
               {hero.name}
             </h1>
             <p className="mt-4 max-w-3xl text-2xl font-medium tracking-tight text-foreground sm:text-3xl">
               {hero.heading}
             </p>
+            <p className="mt-4 font-mono text-sm text-muted-foreground">{hero.capabilities}</p>
             <p className="mt-6 max-w-2xl text-base leading-7 text-muted-foreground">
               {hero.supporting}
             </p>
-            <p className="mt-4 font-mono text-sm text-muted-foreground">{hero.capabilities}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/work" className={buttonVariants()}>
                 View selected work
@@ -68,6 +66,8 @@ export default function HomePage() {
           ) : null}
         </div>
       </section>
+
+      <CredentialStrip />
 
       <section className="mx-auto max-w-6xl px-4 py-16">
         <p className="font-mono text-xs tracking-widest text-muted-foreground uppercase">
@@ -179,6 +179,12 @@ export default function HomePage() {
         </div>
       </section>
 
+      <div className="border-b border-border bg-card/40">
+        <div className="mx-auto max-w-6xl px-4 py-16">
+          <RecognitionSection compactIntro />
+        </div>
+      </div>
+
       <section className="mx-auto max-w-6xl px-4 py-16">
         <p className="font-mono text-xs tracking-widest text-muted-foreground uppercase">
           Signature framework
@@ -212,7 +218,7 @@ export default function HomePage() {
             separately. Proposed autonomy is not listed as delivered practice.
           </p>
           <Link href="/ai-assisted" className={cn(buttonVariants({ variant: "link" }), "mt-4 px-0")}>
-            AI-assisted engineering
+            Agentic AIOps
           </Link>
         </div>
       </section>
@@ -242,8 +248,9 @@ export default function HomePage() {
             <CardHeader>
               <CardTitle className="text-xl">Topics, not a fabricated calendar</CardTitle>
               <CardDescription>
-                {talks.length} sessions listed as available. No previously
-                delivered talk is claimed without an approved record.
+                {talks.filter((talk) => talk.status === "previously-delivered").length} delivered
+                record with an approved event. Remaining sessions are listed as
+                available.
               </CardDescription>
             </CardHeader>
             <CardContent className="flex gap-3">
@@ -262,8 +269,10 @@ export default function HomePage() {
         <div className="mx-auto max-w-6xl px-4 py-16">
           <h2 className="text-2xl font-semibold tracking-tight">Start a conversation</h2>
           <p className="mt-3 max-w-2xl text-muted-foreground">
-            For speaking, media commentary, technical collaboration, or advisory
-            conversations: {site.email}
+            For technical speaking, engineering collaboration, peer review,
+            judging opportunities, publications, or conversations around
+            performance, reliability, distributed systems, observability, and
+            AIOps: {site.email}
           </p>
           <Link href="/contact" className={cn(buttonVariants(), "mt-6")}>
             Contact

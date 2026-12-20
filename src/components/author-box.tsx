@@ -14,8 +14,9 @@ export function AuthorBox() {
           </Link>
         </p>
         <p className="text-sm text-muted-foreground">
-          {site.role} · {site.title}
+          {site.role}
         </p>
+        <p className="text-xs text-muted-foreground">{site.memberships.join(" · ")}</p>
         <ProfileLinks variant="author" className="mt-2" />
       </div>
     </aside>

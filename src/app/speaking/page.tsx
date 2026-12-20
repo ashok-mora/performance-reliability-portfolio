@@ -14,17 +14,26 @@ export default function SpeakingPage() {
     <div className="mx-auto max-w-3xl px-4 py-16">
       <h1 className="text-3xl font-semibold tracking-tight">Speaking</h1>
       <p className="mt-4 leading-7 text-muted-foreground">
-        These are topics, not a conference history. No talk is marked previously
-        delivered without an approved date, event, and artifact.
+        These are topics, not a conference history. A talk is marked previously
+        delivered only when an approved event and year exist. Queen City
+        Lightning Talks is that record; remaining sessions are available.
       </p>
       <div className="mt-10 grid gap-4">
         {talks.map((talk) => (
           <Card key={talk.slug} id={talk.slug}>
             <CardHeader>
-              <EvidenceBadge kind="talks" evidenceType="proposed" />
+              <EvidenceBadge
+                kind="talks"
+                evidenceType={talk.status === "previously-delivered" ? "practitioner-pattern" : "proposed"}
+              />
               <p className="font-mono text-xs text-primary">{talkStatusLabel[talk.status]}</p>
               <CardTitle className="text-xl">{talk.title}</CardTitle>
               <CardDescription>{talk.abstract}</CardDescription>
+              {talk.event && talk.when ? (
+                <p className="font-mono text-xs text-muted-foreground">
+                  {talk.event} · {talk.when}
+                </p>
+              ) : null}
             </CardHeader>
             <dl className="grid gap-2 px-6 pb-6 text-sm">
               <div>

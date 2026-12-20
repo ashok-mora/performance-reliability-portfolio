@@ -19,6 +19,7 @@ test("public routes include first-release IA", () => {
     "/contact",
     "/disclosures",
     "/ai-assisted",
+    "/recognition",
   ];
   for (const path of required) {
     assert.ok(publicRoutes.includes(path as (typeof publicRoutes)[number]), path);
@@ -33,8 +34,11 @@ test("PEL stage seven is Resilience Validation", () => {
 
 test("canonical person identity", () => {
   assert.equal(site.name, "Ashok Mora");
-  assert.equal(site.role, "Staff Performance Engineer");
-  assert.equal(role, "Staff Performance Engineer");
+  assert.equal(site.role, "Staff AIOps Engineer, Performance & Reliability");
+  assert.equal(role, "Staff AIOps Engineer, Performance & Reliability");
+  assert.equal(site.roleShort, "Staff AIOps Engineer");
+  assert.equal(site.title, "Performance & Reliability");
+  assert.ok(site.memberships.includes("IEEE Senior Member"));
   assert.equal(site.github, "https://github.com/ashok-mora");
   assert.equal(site.linkedin, "https://www.linkedin.com/in/ashok-mora-601117219");
 });
@@ -88,9 +92,13 @@ test("every case study declares provenance", () => {
   }
 });
 
-test("talks are not marked delivered without a record", () => {
-  for (const talk of talks) {
-    assert.notEqual(talk.status, "previously-delivered", talk.slug);
+test("delivered talks require an approved event record", () => {
+  const delivered = talks.filter((talk) => talk.status === "previously-delivered");
+  assert.equal(delivered.length, 1);
+  assert.equal(delivered[0]?.slug, "ai-proposes-traces-dispose");
+  for (const talk of delivered) {
+    assert.ok(talk.event, talk.slug);
+    assert.ok(talk.when, talk.slug);
   }
 });
 

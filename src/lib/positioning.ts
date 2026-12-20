@@ -1,21 +1,29 @@
 /**
- * Public positioning copy. No employers, years, certifications, or
- * quantified production outcomes. Qualitative impact statements are practice
- * scope, not results.
+ * Public positioning copy. No employers, quantified production outcomes,
+ * membership numbers, or unpublished evidence. Years, memberships, and
+ * certifications appear only when the author has approved them.
+ * Qualitative impact statements are practice scope, not results.
  */
 
-export const role = "Staff Performance Engineer";
-export const specialization = "Performance & Reliability Engineering";
+export const role = "Staff AIOps Engineer, Performance & Reliability";
+export const roleShort = "Staff AIOps Engineer";
+export const specialization = "Performance & Reliability";
+export const memberships = ["IEEE Senior Member"] as const;
 
 export const hero = {
-  eyebrow: role,
   name: "Ashok Mora",
-  heading: "I make distributed systems fast, reliable, and explainable under real demand.",
+  heading: role,
   supporting:
-    "I design workload models, observability, SLOs, capacity plans, and failure-mode experiments so laboratory results can be compared to production behavior — not so a script can bless an unstated system.",
+    "I design and improve the performance, reliability, and operational intelligence of complex distributed systems. My work spans workload and capacity engineering, SLO-driven reliability, observability, cloud systems, production diagnostics, and human-governed AI-assisted/AIOps engineering.",
   capabilities:
-    "Performance Engineering · Reliability/SRE · Distributed Systems · AWS & Kubernetes",
+    "Distributed Systems • SRE & Reliability • Performance Engineering • Observability • Cloud • Agentic AI",
 };
+
+export const aboutNarrative = [
+  "I am a staff-level engineer with 15+ years of experience across performance engineering, reliability engineering, distributed systems, cloud platforms, observability, and production systems. Current work includes AIOps and AI-assisted engineering applied to those same problems.",
+  "My work has evolved from performance testing into broader systems engineering: defining workloads and SLOs, identifying architectural bottlenecks, modeling capacity, validating resilience, improving production observability, and designing AI-assisted operational workflows.",
+  "I currently work at the intersection of AIOps, performance, and reliability engineering, with a focus on building systems where automation increases engineering leverage without removing evidence, accountability, or human judgment.",
+] as const;
 
 export const staffScope =
   "My work is not limited to running load tests. I define the demand model, measurement strategy, bottleneck question, capacity envelope, and the failure conditions under which a latency objective still has to hold. Staff-level here means owning that chain, not collecting tools.";
@@ -72,11 +80,11 @@ export const impactStatements = [
 
 export const aboutBio = {
   short:
-    "I am a Staff Performance Engineer specializing in performance, reliability, and cloud systems. I work at the point where laboratory results meet production behavior: how demand is named, how it is measured, and how a system fails when the bottleneck is already saturated. I am also developing AI-assisted engineering approaches in which models accelerate investigation while traces and experiments remain the authority.",
+    "I am a Staff AIOps Engineer, Performance & Reliability, and an IEEE Senior Member. I work at the point where laboratory results meet production behavior: how demand is named, how it is measured, and how a system fails when the bottleneck is already saturated. I am also developing AI-assisted engineering approaches in which models accelerate investigation while traces and experiments remain the authority.",
   medium:
-    "I am a Staff Performance Engineer specializing in performance, reliability, and cloud systems. I focus on the point where laboratory results meet production behavior: how demand arrives, how work is measured, which resource is actually the bottleneck, and what happens when retries turn slowness into load. Named frameworks — especially the Performance Engineering Lifecycle — exist so that sequence can be argued with. I am developing AI-assisted engineering approaches in which models propose hypotheses and telemetry disposes them. This site does not list employers, years, or certifications; those appear when they can be stated without theater.",
+    "I am a Staff AIOps Engineer, Performance & Reliability, and an IEEE Senior Member. I focus on the point where laboratory results meet production behavior: how demand arrives, how work is measured, which resource is actually the bottleneck, and what happens when retries turn slowness into load. Named frameworks — especially the Performance Engineering Lifecycle — exist so that sequence can be argued with. I am developing AI-assisted engineering approaches in which models propose hypotheses and telemetry disposes them.",
   long:
-    "I am a Staff Performance Engineer specializing in performance, reliability, and cloud systems. I focus on the point where laboratory results meet production behavior: how demand is named, how a workload model is turned into an experiment, how histograms and traces answer a specific question, and how capacity and failure envelopes are bounded before anyone tunes a dashboard. Cost is treated as a constraint inside that work — cost per successful request meeting the SLI threshold — not as a separate monthly-spend story. I am also developing AI-assisted engineering approaches in which models accelerate research, drafting, and investigation while measurements, traces, and experiments remain the authority. Proposed autonomy is labeled proposed. This site is a technical publication and a speaking destination, not a résumé. Employers, customers, education, and certifications are omitted until they can be published without inventing completeness.",
+    "I am a Staff AIOps Engineer, Performance & Reliability, and an IEEE Senior Member. I focus on the point where laboratory results meet production behavior: how demand is named, how a workload model is turned into an experiment, how histograms and traces answer a specific question, and how capacity and failure envelopes are bounded before anyone tunes a dashboard. Cost is treated as a constraint inside that work — cost per successful request meeting the SLI threshold — not as a separate monthly-spend story. I am also developing AI-assisted engineering approaches in which models accelerate research, drafting, and investigation while measurements, traces, and experiments remain the authority. Proposed autonomy is labeled proposed. This site is a technical publication and a speaking destination, not a résumé. Employer architecture, customers, and confidential telemetry are not published.",
 };
 
 export const operatingModel = [

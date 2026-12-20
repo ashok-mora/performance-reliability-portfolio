@@ -17,8 +17,9 @@ export default function MediaPage() {
     <article className="mx-auto max-w-3xl px-4 py-16">
       <h1 className="text-3xl font-semibold tracking-tight">Media</h1>
       <p className="mt-4 leading-7 text-muted-foreground">
-        Independent technical commentary. Views are {site.name}&apos;s own. No
-        prior appearances are listed because none are in the approved record.
+        Independent technical commentary. Views are {site.name}&apos;s own. The
+        approved delivered record is IEEE Charlotte Section Queen City Lightning
+        Talks, 2026. Other topics are available, not a fabricated calendar.
       </p>
       <div className="mt-8 max-w-xs">
         <ProfilePortrait squareOnMobile={false} sizes="240px" />
@@ -31,7 +32,7 @@ export default function MediaPage() {
       <p className="mt-3 leading-7 text-muted-foreground">{aboutBio.long}</p>
       <h2 className="mt-10 text-xl font-semibold">Title and topics</h2>
       <p className="mt-3 text-muted-foreground">
-        {site.role}. Specialization: {site.title}.
+        {site.role}. Specialization: {site.title}. {site.memberships.join(" · ")}.
       </p>
       <ul className="mt-3 list-disc space-y-1 pl-5 text-muted-foreground">
         {talks.map((talk) => (

@@ -8,6 +8,8 @@ export type Talk = {
   durations: string[];
   takeaways: string[];
   status: TalkStatus;
+  event?: string;
+  when?: string;
 };
 
 export const talks: Talk[] = [
@@ -87,7 +89,9 @@ export const talks: Talk[] = [
       "Separate proposed, prototype, and in-practice AI work.",
       "Never let a model invent a production number.",
     ],
-    status: "available",
+    status: "previously-delivered",
+    event: "IEEE Charlotte Section Queen City Lightning Talks",
+    when: "2026",
   },
   {
     slug: "rollback-time",

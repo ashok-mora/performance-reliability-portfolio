@@ -26,7 +26,7 @@ export const profilePhoto = {
    * upward or they cut the chin.
    */
   objectPosition: "50% 18%",
-  alt: `${site.name}, ${site.title}, photographed at a technology conference`,
+  alt: `${site.name}, ${site.role}, photographed at a technology conference`,
 };
 
 export const monogram = site.name

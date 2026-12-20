@@ -66,6 +66,11 @@ export function makeContentPages(kind: ContentKind, pathPrefix: string) {
         url: `${site.url}/about`,
         jobTitle: site.role,
         sameAs: personSameAs.length > 0 ? personSameAs : undefined,
+        memberOf: {
+          "@type": "Organization",
+          name: "IEEE",
+          url: "https://www.ieee.org",
+        },
       },
       publisher: { "@type": "Person", name: site.name, url: site.url },
       isAccessibleForFree: true,
